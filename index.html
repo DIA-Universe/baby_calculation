@@ -4,165 +4,200 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027년 출생아 정부 지원금 계산기 | 아이맞이지원금·아동기본수당</title>
-<meta name="claude:search" content="2027년 한국 출생아가 받는 정부 지원금(아이맞이지원금, 아동기본수당, 가정보육 가산금)을 출생일과 토글로 계산하는 계산기. 월별 지급표, 1~6월생 7월 정산 내역, 미확정 기준별 A/B 비교를 보여준다. 연분홍·연두 카드형 모바일 화면. 출산지원금 계산기, 부모급여 계산기와 비슷하다.">
-<meta name="description" content="2027년에 아이를 낳으면 언제, 얼마를, 어떤 형태로 받을까? 출생일만 넣으면 아이맞이지원금·아동기본수당·가정보육 가산금과 1~6월생 7월 정산까지 월별로 계산해 드려요.">
+<meta name="claude:search" content="2027년 한국 출생아가 받는 정부 지원금(아이맞이지원금, 아동기본수당, 가정보육 가산금)을 출생일과 토글로 계산하는 계산기. 결과를 은행 통장 내역처럼 날짜별 입금과 누적 잔액으로 보여주고, 1~6월생 7월 정산 내역과 미확정 기준별 금액 범위를 함께 보여준다. 연한 세이지색 통장 종이와 붉은 도장 포인트. 출산지원금 계산기, 부모급여 계산기와 비슷하다.">
+<meta name="description" content="2027년에 아이를 낳으면 언제, 얼마를, 어떤 형태로 받을까? 출생일만 넣으면 아이맞이지원금·아동기본수당·집에서 키우는 수당과 1~6월생 7월 정산까지 통장 내역처럼 보여드려요.">
 <!-- 네이버 블로그·카카오톡 링크 미리보기용 OG 태그 -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="2027년 출생아 정부 지원금 계산기">
-<meta property="og:description" content="출생일만 넣으면 아이맞이지원금·아동기본수당·7월 정산까지 월별로 계산해 드려요.">
+<meta property="og:title" content="2027년생, 나라에서 얼마나 받을까? 출생아 지원금 계산기">
+<meta property="og:description" content="출생일만 넣으면 아이맞이지원금·아동기본수당·7월 정산까지 통장 내역처럼 보여드려요.">
 <meta property="og:locale" content="ko_KR">
-<meta name="theme-color" content="#f6a5b5">
+<meta name="theme-color" content="#18322a">
+<!-- 글꼴: Pretendard (오픈소스, github.com/orioncactus/pretendard, SIL OFL). 못 불러오면 시스템 글꼴로 대체 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-  /* ───────────── 기본 색·글꼴 ─────────────
-     봄 느낌의 연분홍·연두를 포인트로, 본문은 읽기 편한 짙은 회색 */
+  /* VOICE: 다정하지만 숫자는 정확한 "아이 앞으로 만든 통장"
+     IDEA: 결과를 은행 통장(예금 거래 내역)처럼, 날짜별 입금과 누적 잔액으로 보여준다
+     PICTURE: 세이지색 통장 종이 + 인쇄된 줄무늬 + 7월 정산 칸에 찍힌 붉은 도장
+     COLOUR/TYPE: 짙은 숲색 잉크, 연한 세이지 종이, 도장 빨강 하나. Pretendard 한 가족, 숫자는 고정폭
+     LAYOUT: 모바일은 입력 → 통장 순서, 넓은 화면은 왼쪽 입력(고정) + 오른쪽 통장 */
   :root {
-    --bg: #fffaf7;
-    --card: #ffffff;
-    --ink: #2b2a33;
-    --sub: #6b6875;
-    --line: #ece6e3;
-    --pink: #f07a95;
-    --pink-soft: #fde8ed;
-    --green: #3f9c6d;
-    --green-soft: #e4f4ea;
-    --amber: #b7791f;
-    --amber-soft: #fdf3dc;
-    --blue: #4a6fd1;
-    --blue-soft: #e7edfb;
-    --radius: 16px;
+    color-scheme: light;
+    --bg: #ffffff;
+    --paper: #eef4ec;      /* 통장 종이 */
+    --paper-line: #dbe6d8; /* 통장 인쇄 줄 */
+    --ink: #18322a;        /* 본문·숫자 잉크 */
+    --ink-2: #566a61;      /* 보조 글자 */
+    --line: #e2e8e3;
+    --seal: #d2333b;       /* 도장 빨강: 정산·경고에만 */
+    --cash: #1f7a55;
+    --gift: #b7800f;
+    --voucher: #3566ad;
+    --tbd: #8b918e;
+    --field: #f6f8f6;
+    --r-lg: 20px;
+    --r-md: 12px;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; min-width: 0; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
-    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
-    line-height: 1.6; font-size: 16px; word-break: keep-all;
+    font: 16px/1.6 "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    word-break: keep-all; overflow-x: clip;
   }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 64px; }
-  h1 { font-size: 1.6rem; line-height: 1.35; margin: 8px 0 6px; }
-  h2 { font-size: 1.2rem; margin: 0 0 12px; }
-  h3 { font-size: 1.02rem; margin: 18px 0 8px; }
-  p { margin: 0 0 10px; }
-  a { color: var(--blue); }
-  .lead { color: var(--sub); margin-bottom: 14px; }
-  .stamp {
-    display: inline-block; font-size: .8rem; color: var(--amber);
-    background: var(--amber-soft); border-radius: 999px; padding: 3px 10px;
-  }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 18px 16px; margin: 16px 0; box-shadow: 0 1px 2px rgba(0,0,0,.03);
-  }
-
-  /* ───────────── 입력부 ───────────── */
-  .field { margin-bottom: 16px; }
-  .field > label, .field > .label { display: block; font-weight: 700; margin-bottom: 6px; }
-  .hint { font-size: .85rem; color: var(--sub); margin-top: 4px; }
-  input[type="date"], select {
-    width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line);
-    border-radius: 10px; background: #fff; color: var(--ink);
-  }
-  /* 버튼형 선택(출생 순위, 시나리오) */
-  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
-  .seg button {
-    flex: 1 1 0; min-width: 72px; font: inherit; padding: 10px 8px; border-radius: 10px;
-    border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
-  }
-  .seg button[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: #fff; font-weight: 700; }
-  /* 토글 스위치 */
-  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .toggle .tl { font-weight: 700; }
-  .switch { position: relative; width: 52px; height: 30px; flex: none; }
-  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-  .switch span {
-    position: absolute; inset: 0; background: #d9d4d1; border-radius: 999px; transition: .2s; cursor: pointer;
-  }
-  .switch span::before {
-    content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px;
-    background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2);
-  }
-  .switch input:checked + span { background: var(--green); }
-  .switch input:checked + span::before { transform: translateX(22px); }
-  .switch input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .sub-field { margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--green-soft); }
+  .num { font-variant-numeric: tabular-nums; }
+  a { color: var(--voucher); }
   .hidden { display: none !important; }
+  :focus-visible { outline: 2px solid var(--voucher); outline-offset: 2px; }
 
-  /* 시나리오 토글 묶음 */
-  .scn { border-top: 1px dashed var(--line); padding-top: 12px; margin-top: 12px; }
-  details.scn > summary { font-weight: 700; cursor: pointer; padding: 4px 0; }
-  .scn .q { font-weight: 700; font-size: .95rem; margin-bottom: 6px; }
-  .scn .seg button { font-size: .88rem; text-align: left; line-height: 1.35; }
+  /* ── 머리말 ── */
+  .top { max-width: 1120px; margin: 0 auto; padding: 28px 20px 8px; }
+  .basis { font-size: 13px; color: var(--ink-2); }
+  h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.15; letter-spacing: -0.02em; margin: 6px 0 10px; text-wrap: balance; font-weight: 800; }
+  .lead { color: var(--ink-2); max-width: 36em; margin: 0; }
 
-  /* ───────────── 결과부 ───────────── */
-  .error { background: var(--pink-soft); color: #9b2c48; border-radius: 12px; padding: 12px 14px; }
-  .totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .total-box { background: var(--pink-soft); border-radius: 14px; padding: 14px; }
-  .total-box.alt { background: var(--green-soft); }
-  .total-box .k { font-size: .85rem; color: var(--sub); }
-  .total-box .v { font-size: 1.5rem; font-weight: 800; margin: 2px 0 6px; }
-  .total-box .mix { font-size: .8rem; color: var(--sub); line-height: 1.5; }
-  .notice { background: var(--amber-soft); border-radius: 12px; padding: 12px 14px; font-size: .92rem; margin-top: 12px; }
-  .settle { background: var(--blue-soft); border-radius: 14px; padding: 14px; }
-  .settle table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-  .settle td { padding: 5px 0; vertical-align: top; }
-  .settle td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .settle tr.sum td { border-top: 1px solid #c9d4f3; font-weight: 800; }
-  .impact li { margin-bottom: 6px; }
-  .impact .neg { color: #b0304f; font-weight: 700; }
-  .impact .pos { color: var(--green); font-weight: 700; }
+  /* ── 두 단 배치 ── */
+  .layout { max-width: 1120px; margin: 0 auto; padding: 20px; display: grid; gap: 24px; }
+  @media (min-width: 920px) {
+    .layout { grid-template-columns: 360px minmax(0, 1fr); align-items: start; }
+    .form { position: sticky; top: 16px; }
+  }
 
-  /* 월별 지급표 */
-  .tbl-wrap { overflow-x: auto; }
-  table.timeline { width: 100%; border-collapse: collapse; font-size: .86rem; table-layout: fixed; }
-  .timeline col.c1 { width: 24%; } .timeline col.c3 { width: 21%; }
-  .timeline th, .timeline td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
-  .timeline th { background: #faf6f4; font-weight: 700; white-space: nowrap; }
-  .timeline td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
-  .timeline tr.switch-row td { background: var(--blue-soft); }
-  .timeline .it { display: flex; justify-content: space-between; gap: 8px; }
-  .timeline .it span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .tag { display: inline-block; font-size: .72rem; border-radius: 6px; padding: 0 6px; margin-left: 4px; vertical-align: 1px; }
-  .tag.cash { background: var(--green-soft); color: var(--green); }
-  .tag.gift { background: var(--amber-soft); color: var(--amber); }
-  .tag.voucher { background: var(--blue-soft); color: var(--blue); }
-  .tag.tbd { background: #eee; color: #666; }
-  .badge { display: inline-block; font-size: .72rem; font-weight: 700; border-radius: 6px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
-  .badge.ok { background: var(--green-soft); color: var(--green); }
-  .badge.guess { background: var(--amber-soft); color: var(--amber); }
+  /* ── 입력 ── */
+  .form { display: grid; gap: 18px; }
+  .q-label { font-weight: 700; font-size: 15px; margin-bottom: 8px; display: block; }
+  .hint { font-size: 13px; color: var(--ink-2); line-height: 1.5; margin: 6px 0 0; }
+  input[type="date"], select {
+    width: 100%; font: inherit; font-size: 16px; min-height: 48px; padding: 10px 14px;
+    border: 1px solid var(--line); border-radius: var(--r-md); background: var(--field); color: var(--ink);
+  }
+  .seg { display: flex; gap: 4px; padding: 4px; background: var(--field); border: 1px solid var(--line); border-radius: var(--r-md); }
+  .seg button {
+    flex: 1 1 0; font: inherit; font-size: 15px; min-height: 42px; padding: 8px 6px; border: 0; border-radius: 9px;
+    background: transparent; color: var(--ink-2); cursor: pointer; line-height: 1.3;
+  }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 700; }
+  .seg.stack { flex-direction: column; }
+  .seg.stack button { text-align: left; padding: 10px 12px; }
+  .row-toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-md); }
+  .row-toggle b { display: block; font-size: 15px; }
+  .switch { position: relative; width: 52px; height: 30px; flex: none; }
+  .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; border-radius: 999px; background: #cfd8d2; transition: background .2s; }
+  .switch span::before { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(24,50,42,.25); transition: transform .2s; }
+  .switch input:checked + span { background: var(--cash); }
+  .switch input:checked + span::before { transform: translateX(22px); }
+  .switch input:focus-visible + span { outline: 2px solid var(--voucher); outline-offset: 2px; }
+  .sub { margin-top: 10px; }
+  details.unsure { border: 1px dashed #c6d3ca; border-radius: var(--r-md); padding: 12px 16px; }
+  details.unsure > summary { cursor: pointer; font-weight: 700; font-size: 15px; }
+  details.unsure .q { margin-top: 16px; }
+  details.unsure .q b { display: block; font-size: 14px; margin-bottom: 4px; }
 
-  /* 계산 기준 표 */
-  table.rules { width: 100%; border-collapse: collapse; font-size: .9rem; margin-bottom: 8px; }
-  .rules th, .rules td { border: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
-  .rules th { background: #faf6f4; }
-  details { border-top: 1px solid var(--line); padding: 10px 0; }
-  details summary { font-weight: 700; cursor: pointer; }
-  details p, details ul { margin-top: 8px; font-size: .94rem; }
-  footer { font-size: .82rem; color: var(--sub); margin-top: 24px; }
-  @media (max-width: 480px) {
-    h1 { font-size: 1.35rem; }
-    .totals { grid-template-columns: 1fr; }
-    .total-box .v { font-size: 1.35rem; }
+  /* ── 통장 ── */
+  .book {
+    background: var(--paper); border-radius: var(--r-lg); overflow: hidden;
+    border: 1px solid var(--paper-line);
+  }
+  .book-head { background: var(--ink); color: #fff; padding: 22px 22px 20px; }
+  .book-head .owner { font-size: 14px; opacity: .8; }
+  .balance { font-size: clamp(38px, 9vw, 60px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin: 6px 0 4px; }
+  .balance small { font-size: .4em; font-weight: 600; letter-spacing: 0; margin-left: 4px; }
+  .head-sub { font-size: 15px; opacity: .9; }
+  .head-sub b { font-weight: 700; }
+  .book-body { padding: 18px 22px 24px; }
+  .mixbar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--paper-line); margin: 4px 0 8px; }
+  .mixbar i { display: block; height: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-2); }
+  .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; background: var(--c); vertical-align: 0; }
+  .note { font-size: 14px; line-height: 1.55; background: #fff; border-radius: var(--r-md); padding: 12px 14px; margin-top: 12px; }
+  .note.warn { border-left: 3px solid var(--seal); }
+  .note b { font-weight: 700; }
+  .error { color: var(--seal); font-weight: 700; padding: 28px 22px; }
+
+  h2.sec { font-size: 18px; margin: 26px 0 10px; letter-spacing: -0.01em; }
+
+  /* 7월 정산 전표 + 도장 */
+  .slip { position: relative; background: #fff; border-radius: var(--r-md); padding: 16px 16px 14px; }
+  .slip-title { display: flex; align-items: center; justify-content: space-between; }
+  .seal {
+    width: 58px; height: 58px; font-size: 13px !important; margin: -6px 6px -10px 0; border: 3px solid var(--seal); border-radius: 50%;
+    color: var(--seal); display: grid; place-items: center; text-align: center; font-weight: 800; font-size: 14px; line-height: 1.15;
+    transform: rotate(-12deg); opacity: .85;
+  }
+  .slip table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .slip td { padding: 4px 0; vertical-align: top; }
+  .slip td + td { text-align: right; white-space: nowrap; padding-left: 10px; }
+  .slip tr.h td { padding-top: 12px; font-weight: 700; }
+  .slip tr.h:first-child td { padding-top: 0; }
+  .slip tr.m td { color: var(--ink-2); font-size: 13px; }
+  .slip tr.m .f { display: block; text-align: right; color: var(--ink); font-size: 14px; }
+  .slip tr.t td { border-top: 1px solid var(--line); padding-top: 8px; font-weight: 800; font-size: 15px; }
+  .slip .eq td { color: var(--ink); font-weight: 600; }
+  .slip td.m { color: var(--ink-2); }
+
+  /* 달라질 수 있는 금액 */
+  .impact { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .impact li { background: #fff; border-radius: var(--r-md); padding: 10px 14px; display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+  .impact li span:last-child { white-space: nowrap; font-weight: 700; }
+  .neg { color: var(--seal); } .pos { color: var(--cash); }
+
+  /* 거래 내역 (통장 줄) */
+  .ledger { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+  .ledger col.d { width: 74px; } .ledger col.a { width: 104px; }
+  .ledger th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 0 0 6px; border-bottom: 2px solid var(--ink); }
+  .ledger th:last-child, .ledger td:last-child { text-align: right; }
+  .ledger td { padding: 9px 0; border-bottom: 1px solid var(--paper-line); vertical-align: top; }
+  .ledger td:first-child { color: var(--ink-2); font-size: 13px; line-height: 1.35; }
+  .ledger tr.settle td { background: rgba(210, 51, 59, .06); }
+  .ledger tr.settle td:first-child { color: var(--seal); font-weight: 700; }
+  .ledger .it { display: block; line-height: 1.4; margin-bottom: 3px; }
+  .ledger .it small { color: var(--ink-2); }
+  .ledger .amt { font-weight: 700; display: block; }
+  .ledger .cum { font-size: 12px; color: var(--ink-2); display: block; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 2px; }
+
+  /* ── 계산 기준·FAQ ── */
+  .about { max-width: 1120px; margin: 0 auto; padding: 8px 20px 56px; }
+  .about-in { max-width: 720px; }
+  .about h2 { font-size: 22px; margin: 36px 0 12px; letter-spacing: -0.01em; }
+  .about h3 { font-size: 16px; margin: 22px 0 8px; }
+  .about ul { padding-left: 1.2em; margin: 0 0 10px; }
+  .about li { margin-bottom: 6px; }
+  .tbl-scroll { overflow-x: auto; }
+  table.rules { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .rules th, .rules td { text-align: left; padding: 10px 10px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .rules th { font-size: 13px; color: var(--ink-2); font-weight: 600; border-bottom: 2px solid var(--ink); }
+  .tag-ok, .tag-guess { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px; margin-left: 6px; white-space: nowrap; }
+  .tag-ok { background: #e1f0e7; color: var(--cash); }
+  .tag-guess { background: #f8edd5; color: var(--gift); }
+  .faq details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+  .faq summary { cursor: pointer; font-weight: 700; }
+  .faq p { margin: 10px 0 0; }
+  footer { font-size: 13px; color: var(--ink-2); margin-top: 36px; }
+  @media (max-width: 420px) {
+    .ledger col.d { width: 60px; } .ledger col.a { width: 92px; }
+    .book-body, .book-head { padding-left: 16px; padding-right: 16px; }
   }
 </style>
 </head>
 <body>
-<main class="wrap">
-  <span class="stamp">2026년 12월 3일 국회 예산 확정 보도 기준</span>
-  <h1>2027년 출생아 정부 지원금 계산기</h1>
-  <p class="lead">출생일만 넣으면 <b>아이맞이지원금·아동기본수당·가정보육 가산금</b>을 언제, 얼마를, 현금·상품권·바우처 중 어떤 형태로 받는지 월별로 보여드려요. 1~6월생은 7월 정산 내역까지 계산해요.</p>
+<header class="top">
+  <div class="basis">2026년 12월 3일 국회 예산 확정 보도 기준</div>
+  <h1>2027년생, 나라에서 얼마나 받을까?</h1>
+  <p class="lead">출생일만 넣으면 아이 앞으로 들어오는 정부 지원금을 통장 내역처럼 보여드려요. 언제, 얼마를, 현금·상품권·바우처 중 무엇으로 받는지까지 나와요.</p>
+</header>
 
+<div class="layout">
   <!-- ══════════════ 입력 ══════════════ -->
-  <section class="card" aria-labelledby="in-title">
-    <h2 id="in-title">① 아이 정보 입력</h2>
-
-    <div class="field">
-      <label for="birthDate">출생일 (또는 출산 예정일)</label>
+  <section class="form" aria-label="아이 정보 입력">
+    <div>
+      <label class="q-label" for="birthDate">출생일 (또는 출산 예정일)</label>
       <input type="date" id="birthDate" min="2027-01-01" max="2027-12-31" value="2027-05-30">
-      <div class="hint">2027년 1월 1일 ~ 12월 31일 사이로 입력해 주세요.</div>
+      <p class="hint">2027년 1월 1일 ~ 12월 31일</p>
     </div>
 
-    <div class="field">
-      <div class="label" id="order-label">출생 순위</div>
+    <div>
+      <span class="q-label" id="order-label">몇째 아이인가요?</span>
       <div class="seg" role="group" aria-labelledby="order-label" id="orderSeg">
         <button type="button" data-v="1" aria-pressed="true">첫째</button>
         <button type="button" data-v="2" aria-pressed="false">둘째</button>
@@ -170,69 +205,57 @@
       </div>
     </div>
 
-    <div class="field">
-      <div class="toggle">
-        <div>
-          <div class="tl">우대지역 거주</div>
-          <div class="hint">켜면 아이맞이지원금 +500만 원, 아동기본수당 월 30만 원으로 계산해요. 우대지역 명단은 아직 발표 전이에요(현재 인구감소지역 89곳이 유력, 미확정).</div>
-        </div>
-        <label class="switch"><input type="checkbox" id="preferred" aria-label="우대지역 거주"><span></span></label>
-      </div>
+    <div class="row-toggle">
+      <div><b>우대지역에 살아요</b><p class="hint">아이맞이지원금 +500만 원, 매달 수당 30만 원. 명단은 발표 전이에요(인구감소지역 89곳이 유력).</p></div>
+      <label class="switch"><input type="checkbox" id="preferred" aria-label="우대지역 거주"><span></span></label>
     </div>
 
-    <div class="field">
-      <div class="toggle">
-        <div>
-          <div class="tl">어린이집 등원</div>
-          <div class="hint">생후 24개월 안에 어린이집에 보낼 계획이면 켜 주세요. 등원한 달부터 가정보육 가산금이 달라져요.</div>
-        </div>
+    <div>
+      <div class="row-toggle">
+        <div><b>어린이집에 보낼 거예요</b><p class="hint">생후 24개월 안에 보낼 계획이면 켜 주세요.</p></div>
         <label class="switch"><input type="checkbox" id="daycare" aria-label="어린이집 등원"><span></span></label>
       </div>
-      <div class="sub-field hidden" id="daycareBox">
-        <label for="daycareDate" style="font-weight:700">어린이집 입소일</label>
+      <div class="sub hidden" id="daycareBox">
+        <label class="q-label" for="daycareDate">어린이집 입소일</label>
         <input type="date" id="daycareDate" min="2027-01-01" max="2029-12-31">
       </div>
     </div>
 
-    <!-- 1~6월생만: 상반기에 받는 기존 아동수당 금액이 지역마다 달라서 필요 -->
-    <div class="field hidden" id="legacyBox">
-      <label for="legacyRegion">현재 아동수당 지역 구분 <span class="hint">(1~6월생만)</span></label>
+    <!-- 1~6월생만: 상반기에 받는 지금의 아동수당 금액이 지역마다 달라서 필요 -->
+    <div class="hidden" id="legacyBox">
+      <label class="q-label" for="legacyRegion">지금 사는 곳 (1~6월생만)</label>
       <select id="legacyRegion">
-        <option value="metro">수도권 (월 10만 원)</option>
+        <option value="metro">수도권 (아동수당 월 10만 원)</option>
         <option value="nonmetro">비수도권 (월 10만 5천 원)</option>
         <option value="pref">인구감소지역 우대 (월 11만 원)</option>
         <option value="special">인구감소지역 특별 (월 12만 원)</option>
       </select>
-      <div class="hint">7월에 새 제도와의 차액으로 정산돼서 총액에는 영향이 없고, 받는 시점만 달라져요.</div>
+      <p class="hint">7월 정산 때 차액으로 채워져서 총액은 같고, 받는 시점만 달라요.</p>
     </div>
 
-    <!-- 미확정 항목 시나리오 -->
-    <!-- 정부 세부 기준이 아직 없는 항목: 기본은 접어 두고 "가장 유력한 경우(A)"로 계산.
-         궁금한 사람만 펼쳐서 바꿔 보게 한다. 결과에는 최소~최대 범위를 함께 보여준다. -->
-    <details class="scn" id="scnBox">
-      <summary>정부가 아직 정하지 않은 부분 직접 바꿔 보기 <span class="hint">(안 건드려도 돼요)</span></summary>
-      <p class="hint" style="margin-top:8px">새 제도의 큰 틀(금액·시작일)은 확정됐지만, 아래처럼 <b>경계에 걸린 경우를 어떻게 처리할지</b>는 아직 발표되지 않았어요. 계산기는 가장 유력한 경우(①번)로 계산하고, 결과에 "최소~최대"를 함께 보여드려요.</p>
+    <!-- 정부 세부 기준이 아직 없는 항목: 기본은 접어 두고 가장 유력한 경우(①)로 계산 -->
+    <details class="unsure" id="scnBox">
+      <summary>정부가 아직 정하지 않은 부분 바꿔 보기</summary>
+      <p class="hint">큰 틀은 확정됐지만, 제도가 바뀌는 경계에 걸린 경우는 아직 발표 전이에요. 안 건드리면 가장 유력한 경우(①)로 계산해요.</p>
 
-      <div class="field" id="scnRetroField">
-        <div class="q">Q1. 1~6월생도 태어난 달부터 6월까지의 '집에서 키우는 수당(월 30만 원)'을 받을까요?</div>
-        <p class="hint" style="margin:0 0 8px">이 수당은 7월에 생기는 새 제도예요. 1~6월생에게 지난 몇 달 치를 거슬러 줄지가 미정이에요.</p>
-        <div class="seg" data-scn="retroBonus">
-          <button type="button" data-v="A" aria-pressed="true">① 받는다 (밀린 몇 달 치를 7월에 한꺼번에)</button>
-          <button type="button" data-v="B" aria-pressed="false">② 못 받는다 (7월분부터만)</button>
+      <div class="q" id="scnRetroField">
+        <b>1~6월생도 6월까지의 '집에서 키우는 수당'(월 30만 원)을 받을까요?</b>
+        <div class="seg stack" data-scn="retroBonus">
+          <button type="button" data-v="A" aria-pressed="true">① 받는다. 밀린 달 치를 7월에 한꺼번에</button>
+          <button type="button" data-v="B" aria-pressed="false">② 못 받는다. 7월분부터만</button>
         </div>
       </div>
-      <div class="field" id="scnDeductField">
-        <div class="q">Q2. 1~6월에 어린이집을 다녔다면, 7월 정산 때 무엇까지 빼고 줄까요?</div>
-        <p class="hint" style="margin:0 0 8px">어린이집에 다니면 부모급여 월 100만 원이 <b>어린이집으로 바로 가는 보육료 58.4만 원</b>과 <b>부모 통장에 들어오는 41.6만 원</b>으로 나뉘어요. 7월 정산 때 아이맞이지원금에서 둘 다 뺄지, 통장에 들어온 돈만 뺄지가 미정이에요.</p>
-        <div class="seg" data-scn="deductScope">
-          <button type="button" data-v="A" aria-pressed="true">① 둘 다 뺀다 (어린이집 다닌 달마다 100만 원씩)</button>
-          <button type="button" data-v="B" aria-pressed="false">② 통장에 들어온 돈만 뺀다 (달마다 41.6만 원씩)</button>
+      <div class="q" id="scnDeductField">
+        <b>1~6월에 어린이집을 다녔다면, 7월 정산 때 무엇까지 빼고 줄까요?</b>
+        <p class="hint" style="margin:0 0 8px">어린이집에 다니면 부모급여 100만 원이 보육료 58.4만 원(어린이집으로 바로 감)과 현금 41.6만 원(부모 통장)으로 나뉘어요.</p>
+        <div class="seg stack" data-scn="deductScope">
+          <button type="button" data-v="A" aria-pressed="true">① 둘 다 뺀다. 다닌 달마다 100만 원씩</button>
+          <button type="button" data-v="B" aria-pressed="false">② 통장에 들어온 돈만 뺀다. 41.6만 원씩</button>
         </div>
       </div>
-      <div class="field" id="scnEntryField">
-        <div class="q">Q3. 어린이집에 처음 간 달에도 '집에서 키우는 수당(월 30만 원)'이 나올까요?</div>
-        <p class="hint" style="margin:0 0 8px">예를 들어 15일에 입소하면 그 달 절반은 집에서 키운 셈이에요. 이 달을 어떻게 칠지가 미정이에요.</p>
-        <div class="seg" data-scn="entryBonus">
+      <div class="q" id="scnEntryField">
+        <b>어린이집에 처음 간 달에도 '집에서 키우는 수당'이 나올까요?</b>
+        <div class="seg stack" data-scn="entryBonus">
           <button type="button" data-v="A" aria-pressed="true">① 집에 있던 날만큼만 나온다</button>
           <button type="button" data-v="B" aria-pressed="false">② 그 달은 다 나온다</button>
           <button type="button" data-v="C" aria-pressed="false">③ 그 달부터 안 나온다</button>
@@ -241,117 +264,115 @@
     </details>
   </section>
 
-  <!-- ══════════════ 결과 ══════════════ -->
-  <section class="card" aria-labelledby="out-title" aria-live="polite">
-    <h2 id="out-title">② 계산 결과</h2>
-    <div id="result"></div>
+  <!-- ══════════════ 결과: 통장 ══════════════ -->
+  <section class="book" aria-live="polite" aria-label="계산 결과">
+    <div id="bookHead" class="book-head"></div>
+    <div class="book-body">
+      <div id="summary"></div>
+
+      <div id="settleWrap" class="hidden">
+        <h2 class="sec slip-title">2027년 7월 정산 <span class="seal" aria-hidden="true">7월<br>정산</span></h2>
+        <div class="slip"><div id="settle"></div></div>
+      </div>
+
+      <div id="impactWrap" class="hidden">
+        <h2 class="sec">정부 결정에 따라 달라질 수 있는 금액</h2>
+        <ul class="impact" id="impact"></ul>
+      </div>
+
+      <div id="ledgerWrap">
+        <h2 class="sec">입금 내역</h2>
+        <table class="ledger" id="ledger"></table>
+        <p class="hint">입금일은 매월 25일 전후예요. 어린이집 차액은 다음 달 20일쯤 들어와요. 24개월 뒤부터는 1년씩 묶었어요.</p>
+      </div>
+    </div>
   </section>
+</div>
 
-  <section class="card hidden" id="settleCard" aria-labelledby="settle-title">
-    <h2 id="settle-title">2027년 7월 정산 내역</h2>
-    <div id="settle"></div>
-  </section>
+<!-- ══════════════ 계산 기준·FAQ ══════════════ -->
+<section class="about">
+  <div class="about-in">
+    <h2>이렇게 계산했어요</h2>
 
-  <section class="card hidden" id="impactCard" aria-labelledby="impact-title">
-    <h2 id="impact-title">금액이 달라질 수 있는 부분</h2>
-    <p class="hint">정부가 아직 정하지 않은 부분이 지금 계산과 다르게 정해지면, 13세까지 총액이 이만큼 달라져요.</p>
-    <ul class="impact" id="impact"></ul>
-  </section>
+    <h3>새 제도 (2027년 7월 시행, 2027년 1월 1일 출생아부터)</h3>
+    <div class="tbl-scroll"><table class="rules">
+      <tr><th>항목</th><th>일반지역</th><th>우대지역</th><th>받는 방식</th></tr>
+      <tr><td>아이맞이지원금<span class="tag-ok">확정</span></td><td>첫째 1,000만 원<br>둘째 1,200만 원<br>셋째 이상 1,500만 원</td><td>각 +500만 원</td><td>생후 1년 동안 분기마다 4번, 현금</td></tr>
+      <tr><td>아동기본수당<span class="tag-ok">확정</span></td><td>월 20만 원</td><td>월 30만 원</td><td>절반 현금, 절반 지역사랑상품권. 출생 월부터 13세 생일 전달까지</td></tr>
+      <tr><td>집에서 키우는 수당<br><small>(가정보육 가산금)</small><span class="tag-ok">확정</span></td><td colspan="2">생후 24개월까지, 어린이집 안 다니는 달 월 30만 원</td><td>현금</td></tr>
+    </table></div>
 
-  <section class="card hidden" id="timelineCard" aria-labelledby="tl-title">
-    <h2 id="tl-title">월별 지급표</h2>
-    <p class="hint">
-      <span class="tag cash">현금</span> <span class="tag gift">상품권</span> <span class="tag voucher">바우처</span> <span class="tag tbd">형태 미정</span>
-      · 생후 24개월까지는 월별, 그 뒤로는 1년 단위로 묶어서 보여드려요. 실제 입금일은 해당 월 25일 전후(어린이집 차액은 다음 달 20일)예요.
-    </p>
-    <div class="tbl-wrap"><table class="timeline" id="timeline"></table></div>
-  </section>
-
-  <!-- ══════════════ 계산 기준 ══════════════ -->
-  <section class="card" aria-labelledby="rule-title">
-    <h2 id="rule-title">계산 기준 한눈에 보기</h2>
-
-    <h3>새 제도 (2027년 7월 시행, 2027년 1월 1일 출생아부터 적용)</h3>
-    <table class="rules">
-      <tr><th>항목</th><th>일반지역</th><th>우대지역</th><th>지급 방식</th></tr>
-      <tr><td>아이맞이지원금<span class="badge ok">확정</span></td><td>첫째 1,000만 원<br>둘째 1,200만 원<br>셋째 이상 1,500만 원</td><td>각 +500만 원<br>(최대 2,000만 원)</td><td>생후 1년간 분기별 4회, 현금</td></tr>
-      <tr><td>아동기본수당<span class="badge ok">확정</span></td><td>월 20만 원</td><td>월 30만 원</td><td>절반 현금 + 절반 지역사랑상품권, 출생 월부터 13세 생일이 있는 달의 전달까지(156개월)</td></tr>
-      <tr><td>가정보육 가산금<br><small>(집에서 키우면 주는 수당)</small><span class="badge ok">확정</span></td><td colspan="2">0~1세(생후 24개월 미만) 어린이집 미이용 시 월 30만 원</td><td>현금</td></tr>
-    </table>
-
-    <h3>1~6월생: 기존 제도로 먼저 받고 7월에 정산<span class="badge ok">확정</span></h3>
+    <h3>1~6월생은 지금 제도로 먼저 받고 7월에 정산<span class="tag-ok">확정</span></h3>
     <ul>
-      <li>출생 월부터 6월까지는 <b>첫만남이용권·부모급여·아동수당</b>을 기존처럼 받아요.</li>
-      <li>7월에 <b>아동기본수당 차액</b>(새 금액 − 이미 받은 아동수당)을 한꺼번에 받아요.</li>
-      <li><b>아이맞이지원금</b>은 이미 받은 부모급여와 첫만남이용권을 뺀 나머지를 받아요.</li>
+      <li>6월까지는 첫만남이용권, 부모급여, 아동수당을 지금처럼 받아요.</li>
+      <li>7월에 아동기본수당 차액(새 금액 − 받은 아동수당)을 한꺼번에 받아요.</li>
+      <li>아이맞이지원금은 이미 받은 부모급여와 첫만남이용권을 뺀 나머지를 받아요.</li>
     </ul>
-    <table class="rules">
-      <tr><th>기존 제도 (2026년 금액을 2027년 상반기에도 적용<span class="badge guess">추정</span>)</th><th>금액</th></tr>
+    <div class="tbl-scroll"><table class="rules">
+      <tr><th>지금 제도 (2026년 금액 그대로라고 가정<span class="tag-guess">추정</span>)</th><th>금액</th></tr>
       <tr><td>첫만남이용권</td><td>첫째 200만 원, 둘째 이상 300만 원 (국민행복카드 바우처)</td></tr>
-      <tr><td>부모급여 (0세)</td><td>월 100만 원 현금. 어린이집 이용 시 보육료 바우처 58.4만 원 + 현금 41.6만 원</td></tr>
-      <tr><td>아동수당</td><td>수도권 10만 / 비수도권 10.5만 / 인구감소 우대 11만 / 특별 12만 원</td></tr>
-    </table>
+      <tr><td>부모급여 (0세)</td><td>월 100만 원 현금. 어린이집에 다니면 보육료 58.4만 원은 어린이집으로, 41.6만 원은 현금으로</td></tr>
+      <tr><td>아동수당</td><td>수도권 10만, 비수도권 10.5만, 인구감소 우대 11만, 특별 12만 원</td></tr>
+    </table></div>
 
-    <h3>날짜 계산 규칙</h3>
+    <h3>날짜 계산</h3>
     <ul>
-      <li><b>출생 월 = 0개월.</b> 날짜로 쪼개지 않고 한 달 전액을 줘요. 5월 30일에 태어나도 5월분을 다 받아요. <span class="badge ok">기존 제도 기준</span></li>
-      <li><b>신청 기한:</b> 출생일을 포함해 60일 안에 신청해야 출생 월부터 받아요. 넘기면 신청한 달부터예요. <span class="badge ok">기존 제도 기준</span></li>
-      <li><b>어린이집 입소 월(기존 부모급여):</b> 0세 보육료 58.4만 원을 "입소일~말일 보육일수 ÷ 그 달 보육일수"만큼 어린이집에 주고, 나머지를 부모에게 현금으로 줘요. 보육일수는 일요일·공휴일을 뺀 날(토요일 포함)이고 10원 미만은 버려요. <span class="badge ok">보육료 지원 지침</span></li>
-      <li>예) 2027년 3월 12일 입소 → 3월 보육일수 26일 중 17일 → 어린이집 381,840원, 부모 202,160원 + 차액 416,000원 = 618,160원</li>
-      <li>공휴일은 2026년부터 공휴일이 된 노동절(5/1)·제헌절(7/17)과 대체공휴일까지 반영했어요.</li>
+      <li><b>태어난 달은 한 달 전액이에요.</b> 5월 30일에 태어나도 5월분을 다 받아요.</li>
+      <li><b>신청은 출생일 포함 60일 안에.</b> 그래야 태어난 달부터 받아요. 늦으면 신청한 달부터예요.</li>
+      <li><b>어린이집 첫 달(지금 제도):</b> 보육료 58.4만 원을 "입소일부터 말일까지 보육일수 ÷ 그 달 보육일수"만큼 어린이집에 주고, 나머지는 부모에게 현금으로 줘요. 보육일수는 일요일과 공휴일을 뺀 날이에요(토요일 포함, 10원 미만 버림).</li>
+      <li>예) 2027년 3월 12일 입소 → 3월 보육일수 26일 중 17일 → 어린이집 381,840원, 부모 202,160원 + 416,000원 = 618,160원</li>
+      <li>2026년부터 공휴일이 된 노동절(5/1)과 제헌절(7/17), 대체공휴일까지 넣었어요.</li>
     </ul>
 
-    <h3>미확정이라 가정한 부분<span class="badge guess">추정</span></h3>
+    <h3>정해지지 않아 가정한 것<span class="tag-guess">추정</span></h3>
     <ul>
-      <li><b>우대지역 범위:</b> 발표 전이라 직접 고르게 했어요.</li>
-      <li><b>Q1~Q3 (수당 소급, 정산 때 빼는 돈, 어린이집 처음 간 달):</b> 입력란 아래 "직접 바꿔 보기"에서 고를 수 있어요.</li>
-      <li><b>아이맞이지원금 회차:</b> 출생 월, 3·6·9개월 뒤에 1/4씩 준다고 가정했어요. 1~6월생은 이미 받은 금액을 앞 회차부터 빼고, 7월 이전 회차의 남은 금액은 7월에 함께 받는다고 계산했어요. 총액에는 영향이 없고 받는 달만 달라져요.</li>
-      <li><b>아동기본수당 차액의 형태:</b> 현금인지 상품권인지 발표되지 않아 "형태 미정"으로 표시해요.</li>
-      <li>13세까지 금액은 현재 단가가 그대로 유지된다고 보고 계산했어요.</li>
+      <li>우대지역 명단은 발표 전이라 직접 고르게 했어요.</li>
+      <li>1~6월생 수당 소급, 정산 때 빼는 돈, 어린이집 첫 달 수당은 입력란의 "바꿔 보기"에서 고를 수 있어요.</li>
+      <li>아이맞이지원금은 태어난 달과 3·6·9개월 뒤에 1/4씩 받는다고 봤어요. 1~6월생은 이미 받은 돈을 앞 회차부터 빼고, 7월 전에 받았어야 할 회차는 7월에 함께 받는다고 계산했어요. 총액은 같고 받는 달만 달라질 수 있어요.</li>
+      <li>아동기본수당 차액을 현금으로 줄지 상품권으로 줄지는 발표 전이라 "미정"으로 표시해요.</li>
+      <li>13세까지 지금 금액이 그대로 유지된다고 봤어요.</li>
     </ul>
-  </section>
 
-  <!-- ══════════════ FAQ ══════════════ -->
-  <section class="card" aria-labelledby="faq-title">
-    <h2 id="faq-title">자주 묻는 질문</h2>
-    <details open>
-      <summary>몇 월에 낳는 게 유리한가요?</summary>
-      <p>1~6월분 집에서 키우는 수당까지 소급된다면(Q1 ①) <b>1월생이든 7월생이든 총액은 같아요.</b> 상반기에 미리 받은 부모급여·첫만남이용권은 아이맞이지원금에서 빼고, 아동수당은 차액을 채워 주기 때문이에요. 달라지는 건 <b>받는 시점과 형태</b>(바우처·현금·상품권)예요.</p>
-      <p>다만 소급되지 않으면(Q1 ②) 1~6월생은 상반기 개월 수 × 30만 원만큼 적게 받아요. 1월생이면 최대 180만 원이에요.</p>
-    </details>
-    <details>
-      <summary>예전에는 부모급여가 1,800만 원이었는데 줄어든 건가요?</summary>
-      <p>기존 부모급여(2년간 1,800만 원)와 첫만남이용권(200만 원)이 <b>아이맞이지원금과 가정보육 가산금</b>으로 바뀌었어요. 첫째·가정양육 기준으로 생후 24개월까지 새 제도 합계는 아이맞이 1,000만 + 아동기본수당 480만 + 가산금 720만 = <b>2,200만 원</b>이에요. 대신 아동기본수당 단가가 월 20만 원으로 올라 13세까지 받는 총액은 커져요.</p>
-    </details>
-    <details>
-      <summary>어린이집에 보내면 손해인가요?</summary>
-      <p>어린이집에 다니는 달은 가정보육 가산금(월 30만 원)이 없어요. 대신 보육료는 정부가 어린이집에 바우처로 따로 내 줘요. 이 계산기는 <b>보호자가 받는 돈</b>만 합산하고, 어린이집에 직접 가는 보육료는 새 제도 기간에는 넣지 않았어요.</p>
-    </details>
-    <details>
-      <summary>신청은 어떻게 하나요?</summary>
-      <p>출생신고 때 정부24 "행복출산 원스톱 서비스"로 함께 신청하거나, 주소지 행정복지센터에서 신청할 수 있어요. 2027년 1월 21일부터는 아동수당이 신청 없이 지자체가 확인해서 지급하는 방식으로 바뀌지만, 계좌 확인 동의 같은 절차는 남아 있어요. 새 지원금의 신청 화면은 아직 공지되지 않았어요.</p>
-    </details>
-    <details>
-      <summary>지자체 출산지원금도 포함되나요?</summary>
-      <p>아니요. 시·군·구가 따로 주는 출산지원금, 육아휴직급여, 세금 혜택은 지역·가정마다 달라서 넣지 않았어요. 거주하는 지자체 공고를 따로 확인해 주세요.</p>
-    </details>
-  </section>
+    <h2>자주 묻는 질문</h2>
+    <div class="faq">
+      <details open>
+        <summary>몇 월에 낳는 게 유리한가요?</summary>
+        <p>1~6월분 집에서 키우는 수당까지 소급된다면 <b>1월생이든 7월생이든 총액은 같아요.</b> 상반기에 받은 부모급여와 첫만남이용권은 아이맞이지원금에서 빼고, 아동수당은 차액을 채워 주기 때문이에요. 달라지는 건 받는 시점과 형태예요.</p>
+        <p>소급이 안 되면 1~6월생은 상반기 개월 수 × 30만 원만큼 덜 받아요. 1월생이면 최대 180만 원이에요.</p>
+      </details>
+      <details>
+        <summary>예전 부모급여는 1,800만 원이었는데, 줄어든 건가요?</summary>
+        <p>부모급여(2년간 1,800만 원)와 첫만남이용권(200만 원)이 아이맞이지원금과 집에서 키우는 수당으로 바뀌었어요. 첫째를 집에서 키우면 생후 24개월까지 1,000만 + 480만 + 720만 = <b>2,200만 원</b>이에요. 매달 수당이 20만 원으로 올라서 13세까지 받는 총액은 더 커요.</p>
+      </details>
+      <details>
+        <summary>어린이집에 보내면 손해인가요?</summary>
+        <p>어린이집에 다니는 달은 집에서 키우는 수당(월 30만 원)이 없어요. 대신 보육료는 정부가 어린이집에 따로 내 줘요. 이 계산기는 보호자가 받는 돈만 더했고, 7월부터 어린이집으로 바로 가는 보육료는 넣지 않았어요.</p>
+      </details>
+      <details>
+        <summary>신청은 어떻게 하나요?</summary>
+        <p>출생신고 때 정부24 "행복출산 원스톱 서비스"로 함께 신청하거나 주소지 행정복지센터에서 신청해요. 2027년 1월 21일부터 아동수당은 지자체가 먼저 확인해 지급하는 방식으로 바뀌지만, 계좌 확인 같은 절차는 남아 있어요. 새 지원금 신청 화면은 아직 공지되지 않았어요.</p>
+      </details>
+      <details>
+        <summary>지자체 출산지원금도 들어가 있나요?</summary>
+        <p>아니요. 시·군·구가 따로 주는 출산지원금, 육아휴직급여, 세금 혜택은 넣지 않았어요. 사는 지자체 공고를 따로 확인해 주세요.</p>
+      </details>
+    </div>
 
-  <footer>
-    <p><b>참고 자료</b> ·
-      <a href="https://www.etoday.co.kr/news/view/2656357" target="_blank" rel="noopener">이투데이(예산 확정)</a> ·
-      <a href="https://www.kukinews.com/article/view/kuk202612030073" target="_blank" rel="noopener">쿠키뉴스(1월생 소급)</a> ·
-      <a href="https://biz.newdaily.co.kr/site/data/html/2026/12/03/2026120350224.html" target="_blank" rel="noopener">뉴데일리</a> ·
-      <a href="https://www.hankookilbo.com/news/article/A2026090114390004791" target="_blank" rel="noopener">한국일보</a> ·
-      <a href="https://www.bokjiro.go.kr/ssis-tbu/cms/pc/customer/notice/1309189_1141.html" target="_blank" rel="noopener">복지로 2026 부모급여</a> ·
-      <a href="https://central.childcare.go.kr/lcentral/d1_30000/d1_600058/d1_600320/d1_600321.jsp" target="_blank" rel="noopener">중앙육아종합지원센터 보육료 지원</a> ·
-      <a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/2604/3-1-1-5/parsed/content.view.html" target="_blank" rel="noopener">찾기쉬운생활법령</a> ·
-      <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148961693" target="_blank" rel="noopener">정책브리핑(아동수당)</a>
-    </p>
-    <p>이 계산기는 2026년 12월 3일 국회 예산 확정 보도를 바탕으로 만든 <b>참고용 추정치</b>예요. 실제 금액과 지급 방식은 시행령·지침에 따라 달라질 수 있어요. 정확한 내용은 보건복지상담센터(국번 없이 129)나 주소지 행정복지센터에 확인해 주세요.</p>
-  </footer>
-</main>
-
+    <footer>
+      <p><b>참고 자료</b><br>
+        <a href="https://www.etoday.co.kr/news/view/2656357" target="_blank" rel="noopener">이투데이(예산 확정)</a>,
+        <a href="https://www.kukinews.com/article/view/kuk202612030073" target="_blank" rel="noopener">쿠키뉴스(1월생 소급)</a>,
+        <a href="https://biz.newdaily.co.kr/site/data/html/2026/12/03/2026120350224.html" target="_blank" rel="noopener">뉴데일리</a>,
+        <a href="https://www.hankookilbo.com/news/article/A2026090114390004791" target="_blank" rel="noopener">한국일보</a>,
+        <a href="https://www.bokjiro.go.kr/ssis-tbu/cms/pc/customer/notice/1309189_1141.html" target="_blank" rel="noopener">복지로 2026 부모급여</a>,
+        <a href="https://central.childcare.go.kr/lcentral/d1_30000/d1_600058/d1_600320/d1_600321.jsp" target="_blank" rel="noopener">중앙육아종합지원센터 보육료 지원</a>,
+        <a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/2604/3-1-1-5/parsed/content.view.html" target="_blank" rel="noopener">찾기쉬운생활법령</a>,
+        <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148961693" target="_blank" rel="noopener">정책브리핑(아동수당)</a>
+      </p>
+      <p>2026년 12월 3일 국회 예산 확정 보도를 바탕으로 만든 참고용 추정치예요. 실제 금액과 방식은 시행령과 지침에 따라 달라질 수 있어요. 정확한 내용은 보건복지상담센터(국번 없이 129)나 주소지 행정복지센터에 확인해 주세요.</p>
+    </footer>
+  </div>
+</section>
 <script>
 // CALC-START
 /* =====================================================================
@@ -551,11 +572,11 @@ function calculate(input, scenario) {
       // 상반기분: 가정 A면 7월에 소급, B면 지급 안 함
       if (scenario.retroBonus === 'A') bonusRetro += amt;
     } else {
-      push(idx, { key: 'bonus', label: '가정보육 가산금', amount: amt, form: 'cash', note: st === 'entry' ? '입소한 달' : '' });
+      push(idx, { key: 'bonus', label: '집에서 키우는 수당', amount: amt, form: 'cash', note: st === 'entry' ? '입소한 달' : '' });
     }
   }
   if (hasLegacy) {
-    push(switchIdx, { key: 'bonusRetro', label: '가정보육 가산금 소급', amount: bonusRetro, form: 'cash', note: '출생 월~6월분' });
+    push(switchIdx, { key: 'bonusRetro', label: '집에서 키우는 수당 (6월까지 분)', amount: bonusRetro, form: 'cash', note: '' });
   }
 
   // ── 6. 아이맞이지원금 (분기 4회, 상반기생은 기존 수령액 차감) ──
@@ -624,31 +645,34 @@ function calculate(input, scenario) {
 }
 // CALC-END
 </script>
-
 <script>
 /* =====================================================================
- * 화면 처리: 입력 읽기 → calculate() 호출 → 결과 그리기
+ * 화면 처리: 입력 읽기 → calculate() 호출 → 통장 모양으로 그리기
  * ===================================================================== */
+{
 const $ = (id) => document.getElementById(id);
 
-// 현재 입력·시나리오 상태
-const state = {
-  order: 1,
-  scenario: { retroBonus: 'A', deductScope: 'A', entryBonus: 'A' },
+// 현재 출생 순위와 미정 항목 선택값 (기본: 가장 유력한 ①)
+const state = { order: 1, scenario: { retroBonus: 'A', deductScope: 'A', entryBonus: 'A' } };
+
+// 지급 형태별 이름과 색 (CSS 변수와 맞춤)
+const FORM = {
+  cash: { name: '현금', color: 'var(--cash)' },
+  gift: { name: '상품권', color: 'var(--gift)' },
+  voucher: { name: '바우처', color: 'var(--voucher)' },
+  tbd: { name: '형태 미정', color: 'var(--tbd)' },
 };
 
-/** 금액 표시: 1만 원 이상은 "123.4만 원", 정확한 원 단위는 title로 */
-function won(n) {
-  return n.toLocaleString('ko-KR') + '원';
-}
+/** 원 단위 그대로: 1,234,560원 */
+const won = (n) => n.toLocaleString('ko-KR') + '원';
+/** 만 원 단위: 2,200만 원 / 66.3만 원 */
 function man(n) {
   const v = n / 10_000;
-  const s = Number.isInteger(v) ? v.toLocaleString('ko-KR') : v.toLocaleString('ko-KR', { maximumFractionDigits: 1 });
-  return s + '만 원';
+  return (Number.isInteger(v) ? v.toLocaleString('ko-KR') : v.toLocaleString('ko-KR', { maximumFractionDigits: 1 })) + '만 원';
 }
-const FORM = { cash: '현금', gift: '상품권', voucher: '바우처', tbd: '형태 미정' };
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ymKo = (ym) => { const [y, m] = ym.split('-'); return `${y}년 ${+m}월`; };
+const ymDot = (ym) => ym.replace('-', '.');
 
 /** 화면 입력값 모으기 */
 function readInput() {
@@ -662,18 +686,7 @@ function readInput() {
   };
 }
 
-/** 버튼형 선택 묶음 연결 (클릭 시 aria-pressed 갱신 후 콜백) */
-function bindSeg(container, onPick) {
-  container.querySelectorAll('button').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      container.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
-      onPick(btn.dataset.v);
-      render();
-    });
-  });
-}
-
-/** 미발표 기준 Q1~Q3의 모든 조합(2×2×3)으로 13세까지 총액의 최소·최대 */
+/** 미정 항목(①②③)의 모든 조합으로 13세까지 총액 최소·최대 */
 function totalRange(input) {
   let min = Infinity, max = -Infinity;
   for (const retroBonus of ['A', 'B']) for (const deductScope of ['A', 'B']) for (const entryBonus of ['A', 'B', 'C']) {
@@ -683,39 +696,49 @@ function totalRange(input) {
   return { min, max };
 }
 
-/** 시나리오 항목을 하나씩 바꿔 13세까지 총액 차이를 계산 */
-function scenarioImpacts(input, base) {
+/** 미정 항목을 하나씩 바꿨을 때 13세까지 총액 차이 */
+function scenarioImpacts(input) {
   const defs = [
-    { key: 'retroBonus', name: 'Q1. 1~6월분 집에서 키우는 수당', opts: { A: '받는다', B: '못 받는다' } },
-    { key: 'deductScope', name: 'Q2. 7월 정산 때 빼는 돈', opts: { A: '보육료+통장 둘 다', B: '통장에 들어온 돈만' } },
-    { key: 'entryBonus', name: 'Q3. 어린이집 처음 간 달의 수당', opts: { A: '집에 있던 날만큼', B: '그 달은 다', C: '그 달부터 없음' } },
+    { key: 'retroBonus', opts: { A: '6월까지 집에서 키우는 수당을 소급해 주면', B: '6월까지 집에서 키우는 수당을 안 주면' } },
+    { key: 'deductScope', opts: { A: '정산 때 보육료까지 빼면', B: '정산 때 통장에 들어온 돈만 빼면' } },
+    { key: 'entryBonus', opts: { A: '어린이집 첫 달 수당을 날짜만큼 주면', B: '어린이집 첫 달 수당을 다 주면', C: '어린이집 첫 달부터 수당이 없으면' } },
   ];
-  const baseTotal = calculate(input, state.scenario).totals.y13.total;
+  const base = calculate(input, state.scenario).totals.y13.total;
   const out = [];
-  for (const d of defs) {
-    for (const v of Object.keys(d.opts)) {
-      if (v === state.scenario[d.key]) continue;
-      const alt = calculate(input, { ...state.scenario, [d.key]: v }).totals.y13.total;
-      out.push({ text: `${d.name}: "${d.opts[v]}"인 경우`, diff: alt - baseTotal });
-    }
+  for (const d of defs) for (const v of Object.keys(d.opts)) {
+    if (v === state.scenario[d.key]) continue;
+    const diff = calculate(input, { ...state.scenario, [d.key]: v }).totals.y13.total - base;
+    if (diff !== 0) out.push({ text: d.opts[v], diff });
   }
   return out;
+}
+
+/** 같은 이름의 항목(예: 아동기본수당 현금+상품권)을 한 줄로 합치기 */
+function groupItems(items) {
+  const map = new Map();
+  for (const it of items) {
+    const g = map.get(it.label) || { label: it.label, amount: 0, forms: [], note: it.note };
+    g.amount += it.amount;
+    if (!g.forms.includes(it.form)) g.forms.push(it.form);
+    map.set(it.label, g);
+  }
+  return [...map.values()];
 }
 
 /** 결과 전체 다시 그리기 */
 function render() {
   const input = readInput();
+  const firstHalf = /^2027-0[1-6]-/.test(input.birthDate);
 
-  // 입력에 따라 보조 입력칸 보이기/숨기기
+  // 입력에 따라 보조 칸 보이기·숨기기
   $('daycareBox').classList.toggle('hidden', !input.daycare);
-  const b = /^2027-0[1-6]-/.test(input.birthDate);
-  $('legacyBox').classList.toggle('hidden', !b);
-  $('scnRetroField').classList.toggle('hidden', !b);
-  $('scnDeductField').classList.toggle('hidden', !(b && input.daycare));
+  $('legacyBox').classList.toggle('hidden', !firstHalf);
+  $('scnRetroField').classList.toggle('hidden', !firstHalf);
+  $('scnDeductField').classList.toggle('hidden', !(firstHalf && input.daycare));
   $('scnEntryField').classList.toggle('hidden', !input.daycare);
-  // 해당되는 미정 항목이 하나도 없으면(7월 이후 출생 + 가정양육) 묶음 자체를 숨김
-  $('scnBox').classList.toggle('hidden', !(b || input.daycare));
-  // 어린이집 입소일 기본값: 비어 있으면 출생 12개월 뒤 1일
+  $('scnBox').classList.toggle('hidden', !(firstHalf || input.daycare));
+
+  // 어린이집 입소일이 비어 있으면 출생 12개월 뒤 1일로 채움
   if (input.daycare && !input.daycareDate && input.birthDate) {
     const [y, m] = input.birthDate.split('-').map(Number);
     const t = new Date(Date.UTC(y, m - 1 + 12, 1));
@@ -724,103 +747,101 @@ function render() {
   }
 
   const r = calculate(input, state.scenario);
-  const hideAll = (h) => ['settleCard', 'impactCard', 'timelineCard'].forEach((id) => $(id).classList.toggle('hidden', h));
+  const wraps = ['settleWrap', 'impactWrap', 'ledgerWrap', 'summary'];
   if (r.error) {
-    $('result').innerHTML = `<div class="error">${esc(r.error)}</div>`;
-    hideAll(true);
+    $('bookHead').innerHTML = `<div class="owner">정부 지원금 통장</div><div class="error" style="padding:12px 0 0;color:#ffb3b7">${esc(r.error)}</div>`;
+    wraps.forEach((id) => $(id).classList.add('hidden'));
     return;
   }
-  hideAll(false);
+  $('ledgerWrap').classList.remove('hidden');
+  $('summary').classList.remove('hidden');
 
-  // ── 요약 카드 ──
-  const mix = (t) => [
-    t.cash ? `현금 ${man(t.cash)}` : '',
-    t.gift ? `상품권 ${man(t.gift)}` : '',
-    t.voucher ? `바우처 ${man(t.voucher)}` : '',
-    t.tbd ? `형태 미정 ${man(t.tbd)}` : '',
-  ].filter(Boolean).join(' · ');
-  let html = `
-    <div class="totals">
-      <div class="total-box"><div class="k">생후 24개월까지</div><div class="v" title="${won(r.totals.m24.total)}">${man(r.totals.m24.total)}</div><div class="mix">${mix(r.totals.m24)}</div></div>
-      <div class="total-box alt"><div class="k">13세까지 총액</div><div class="v" title="${won(r.totals.y13.total)}">${man(r.totals.y13.total)}</div><div class="mix">${mix(r.totals.y13)}</div></div>
-    </div>
-    <p style="margin-top:12px">아이맞이지원금 <b>${man(r.welcomeBase)}</b>, 아동기본수당 <b>월 ${man(r.basicMonthly)}</b> 기준이에요.</p>`;
-  // 미발표 기준(Q1~Q3)의 모든 조합으로 계산해 최소~최대 범위를 보여준다
+  // ── 통장 머리: 13세까지 총액(잔액) ──
+  const ord = ['', '첫째', '둘째', '셋째 이상'][input.order];
+  $('bookHead').innerHTML = `
+    <div class="owner">${ymKo(input.birthDate.slice(0, 7))}생 ${ord} 앞으로 들어오는 돈 (13세까지)</div>
+    <div class="balance num">${(r.totals.y13.total / 10_000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}<small>만 원</small></div>
+    <div class="head-sub">생후 24개월까지 <b class="num">${man(r.totals.m24.total)}</b></div>`;
+
+  // ── 형태별 비율 막대 + 안내 ──
+  const t = r.totals.y13;
+  const parts = ['cash', 'gift', 'voucher', 'tbd'].filter((k) => t[k] > 0);
+  let html = `<div class="mixbar" aria-hidden="true">${parts.map((k) => `<i style="width:${(t[k] / t.total) * 100}%;background:${FORM[k].color}"></i>`).join('')}</div>
+    <div class="legend">${parts.map((k) => `<span style="--c:${FORM[k].color}">${FORM[k].name} <b class="num">${man(t[k])}</b></span>`).join('')}</div>`;
+
   const range = totalRange(input);
   if (range.min !== range.max) {
-    html += `<div class="notice">⚖️ 정부가 아직 정하지 않은 부분에 따라 13세까지 총액은 <b>${man(range.min)} ~ ${man(range.max)}</b> 사이가 될 수 있어요. 위 금액은 가장 유력한 경우로 계산했어요. 무엇이 달라지는지는 아래 "금액이 달라질 수 있는 부분"에서 볼 수 있어요.</div>`;
+    html += `<div class="note">정부가 아직 정하지 않은 부분에 따라 총액은 <b class="num">${man(range.min)} ~ ${man(range.max)}</b> 사이가 될 수 있어요. 위 금액은 가장 유력한 경우예요.</div>`;
   }
   if (r.settlement) {
-    html += `<div class="notice">📌 ${ymKo(input.birthDate.slice(0, 7))}생은 <b>2027년 6월까지 기존 제도</b>(첫만남이용권·부모급여·아동수당)로 받고, <b>2027년 7월에 새 제도로 정산</b>돼요. 아래 정산 내역을 확인해 보세요.</div>`;
+    html += `<div class="note">6월까지는 <b>지금 제도</b>(첫만남이용권, 부모급여, 아동수당)로 받고, <b>2027년 7월에 새 제도로 정산</b>돼요.</div>`;
   }
-  html += `<div class="notice">🗓 신청 기한: <b>${r.deadline.replace(/-/g, '.')}</b>까지 (출생일 포함 60일). 이 안에 신청해야 출생 월부터 받아요.`;
-  if (r.deadlineAfterSwitch) html += ` 마감이 새 제도 시작(7월) 이후라, 6월 안에 미리 신청해 두는 게 안전해요.`;
-  html += `</div>`;
-  $('result').innerHTML = html;
+  html += `<div class="note${r.deadlineAfterSwitch ? ' warn' : ''}">신청 기한은 <b class="num">${r.deadline.replace(/-/g, '.')}</b>까지예요(출생일 포함 60일).${r.deadlineAfterSwitch ? ' 기한이 7월 제도 변경 뒤라, <b>6월 안에 미리 신청</b>해 두는 게 안전해요.' : ''}</div>`;
+  $('summary').innerHTML = html;
 
-  // ── 정산 상자 ──
+  // ── 7월 정산 전표 ──
   const s = r.settlement;
-  $('settleCard').classList.toggle('hidden', !s);
+  $('settleWrap').classList.toggle('hidden', !s);
   if (s) {
     const rows = [
-      ['<b>상반기에 이미 받은 것</b>', null],
-      [`첫만남이용권 (바우처)`, won(s.firstMeet)],
-      [`부모급여 현금 (${s.legacyMonths}개월)`, won(s.parentCash)],
-      s.parentVoucher ? [`부모급여 보육료 바우처`, won(s.parentVoucher)] : null,
-      [`아동수당 (${s.legacyMonths}개월)`, won(s.legacyChild)],
-      ['<b>① 아동기본수당 차액</b>', null],
-      [`새 금액 ${s.legacyMonths}개월분 − 받은 아동수당`, `${won(s.basicNew)} − ${won(s.legacyChild)}`],
-      ['= 7월 지급', won(s.basicDiff)],
-      ['<b>② 가정보육 가산금 소급</b>', null],
-      [state.scenario.retroBonus === 'A' ? '출생 월~6월분 (Q1 ①)' : '소급 없음 (Q1 ②)', won(s.bonusRetro)],
-      ['<b>③ 아이맞이지원금</b>', null],
-      [`총액 − 차감액 (첫만남 + 부모급여${state.scenario.deductScope === 'A' ? ' 바우처 포함' : ' 현금만'})`, `${won(s.welcomeBase)} − ${won(s.deduction)}`],
-      ['= 앞으로 받을 금액', won(s.welcomeRemain)],
-      [`그중 7월에 받는 금액`, won(s.welcomeLump)],
-      ...s.remainingInstallments.map((x) => [`${ymKo(x.ym)} (${x.n}회차)`, won(x.amount)]),
+      ['h', '6월까지 이미 받은 돈'],
+      ['', '첫만남이용권 (바우처)', won(s.firstMeet)],
+      ['', `부모급여 현금 (${s.legacyMonths}개월)`, won(s.parentCash)],
+      s.parentVoucher ? ['', '부모급여 중 어린이집 보육료', won(s.parentVoucher)] : null,
+      ['', `아동수당 (${s.legacyMonths}개월)`, won(s.legacyChild)],
+      ['h', '아동기본수당 차액'],
+      ['m', `새 금액 ${s.legacyMonths}개월분 − 받은 아동수당`, `${won(s.basicNew)} − ${won(s.legacyChild)}`],
+      ['eq', '7월에 받는 돈', won(s.basicDiff)],
+      ['h', '집에서 키우는 수당 (6월까지 분)'],
+      ['eq', state.scenario.retroBonus === 'A' ? '7월에 한꺼번에 받는 돈' : '소급 없음으로 계산', won(s.bonusRetro)],
+      ['h', '아이맞이지원금'],
+      ['m', `전체 − 이미 받은 첫만남이용권·부모급여${state.scenario.deductScope === 'A' ? '(보육료 포함)' : '(현금만)'}`, `${won(s.welcomeBase)} − ${won(s.deduction)}`],
+      ['eq', '앞으로 받을 돈', won(s.welcomeRemain)],
+      ['', '그중 7월에 받는 돈', won(s.welcomeLump)],
+      ...s.remainingInstallments.map((x) => ['', `${ymKo(x.ym)} (${x.n}회차)`, won(x.amount)]),
     ].filter(Boolean);
-    $('settle').innerHTML = `<div class="settle"><table>${rows.map(([a, v]) => v === null
-        ? `<tr><td colspan="2" style="padding-top:10px">${a}</td></tr>` // 소제목 행
-        : `<tr><td>${a}</td><td class="num">${v}</td></tr>`).join('')}
-      <tr class="sum"><td>${ymKo(s.ym)} 정산 지급 합계 (①+②+③의 7월분)</td><td class="num">${won(s.julyTotal)}</td></tr></table></div>
-      <p class="hint" style="margin-top:8px">7월에는 이 정산금과 별도로 7월분 아동기본수당·가산금도 함께 들어와요.</p>`;
+    $('settle').innerHTML = `<table class="num">${rows.map(([cls, a, v]) => cls === 'h'
+      ? `<tr class="h"><td colspan="2">${a}</td></tr>`
+      : cls === 'm'
+        ? `<tr class="m"><td colspan="2">${a}<span class="f">${v}</span></td></tr>` // 계산식: 설명 아래에 식
+        : `<tr class="${cls}"><td>${a}</td><td>${v}</td></tr>`).join('')}
+      <tr class="t"><td>${ymKo(s.ym)} 정산으로 받는 돈</td><td>${won(s.julyTotal)}</td></tr></table>
+      <p class="hint">7월에는 이와 별도로 7월분 아동기본수당과 집에서 키우는 수당도 들어와요.</p>`;
   }
 
-  // ── 시나리오 영향 ──
-  const imp = scenarioImpacts(input).filter((x) => x.diff !== 0);
-  $('impactCard').classList.toggle('hidden', imp.length === 0);
-  $('impact').innerHTML = imp.map((x) =>
-    `<li>${esc(x.text)} → <span class="${x.diff < 0 ? 'neg' : 'pos'}">${x.diff > 0 ? '+' : '−'}${man(Math.abs(x.diff))}</span></li>`).join('');
+  // ── 달라질 수 있는 금액 ──
+  const imp = scenarioImpacts(input);
+  $('impactWrap').classList.toggle('hidden', imp.length === 0);
+  $('impact').innerHTML = imp.map((x) => `<li><span>${esc(x.text)}</span><span class="num ${x.diff < 0 ? 'neg' : 'pos'}">${x.diff > 0 ? '+' : '−'}${man(Math.abs(x.diff))}</span></li>`).join('');
 
-  // ── 월별 지급표 ──
-  // 같은 이름의 항목은 한 줄로 합치고(형태 태그는 여러 개), 금액은 만 원 단위로 짧게 표시
-  const groupItems = (items) => {
-    const map = new Map();
-    for (const it of items) {
-      const g = map.get(it.label) || { label: it.label, amount: 0, forms: [], note: it.note };
-      g.amount += it.amount;
-      if (!g.forms.includes(it.form)) g.forms.push(it.form);
-      map.set(it.label, g);
-    }
-    return [...map.values()];
-  };
-  const itemHtml = (g) => `<div class="it"><span>${esc(g.label)}${g.forms.map((f) => `<span class="tag ${f}">${FORM[f]}</span>`).join('')}${g.note ? `<br><small style="color:var(--sub)">${esc(g.note)}</small>` : ''}</span><span title="${won(g.amount)}">${man(g.amount)}</span></div>`;
-  let t = '<colgroup><col class="c1"><col><col class="c3"></colgroup><tr><th>시기</th><th>받는 것</th><th>합계</th></tr>';
+  // ── 입금 내역 (통장 줄): 24개월까지 월별, 이후 1년씩 ──
+  let cum = 0;
+  let rowsHtml = '<colgroup><col class="d"><col><col class="a"></colgroup><tr><th>날짜</th><th>내용</th><th>입금 · 누적</th></tr>';
   for (const row of r.monthsRows.slice(0, 24)) {
     const sum = row.items.reduce((a, i) => a + i.amount, 0);
-    const cls = r.settlement && row.idx === r.switchIdx ? ' class="switch-row"' : '';
-    t += `<tr${cls}><td>${ymKo(row.ym)}<br><small style="color:var(--sub)">${row.idx}개월</small></td><td>${groupItems(row.items).map(itemHtml).join('') || '-'}</td><td class="num">${man(sum)}</td></tr>`;
+    cum += sum;
+    const isSettle = r.settlement && row.idx === r.switchIdx;
+    const items = groupItems(row.items).map((g) =>
+      `<span class="it">${g.forms.map((f) => `<i class="dot" style="background:${FORM[f].color}" title="${FORM[f].name}"></i>`).join('')}${esc(g.label)} <span class="num">${man(g.amount)}</span>${g.note && g.note !== '기존 제도' ? ` <small>${esc(g.note)}</small>` : ''}</span>`).join('');
+    rowsHtml += `<tr class="${isSettle ? 'settle' : ''}"><td class="num">${ymDot(row.ym)}<br>${isSettle ? '정산' : `${row.idx}개월`}</td><td>${items || '-'}</td><td><span class="amt num">${man(sum)}</span><span class="cum num">${man(cum)}</span></td></tr>`;
   }
-  // 24개월 이후: 1년 단위로 묶기 (아동기본수당만 남음)
   for (let start = 24; start < r.monthsRows.length; start += 12) {
     const block = r.monthsRows.slice(start, start + 12);
     const sum = block.reduce((a, row) => a + row.items.reduce((x, i) => x + i.amount, 0), 0);
-    t += `<tr><td>${ymKo(block[0].ym)} ~<br>${ymKo(block[block.length - 1].ym)}<br><small style="color:var(--sub)">만 ${start / 12}세</small></td><td>아동기본수당 월 ${man(r.basicMonthly)} × ${block.length}개월<br><small style="color:var(--sub)">현금·상품권 반반</small></td><td class="num">${man(sum)}</td></tr>`;
+    cum += sum;
+    rowsHtml += `<tr><td class="num">${ymDot(block[0].ym)}~<br>만 ${start / 12}세</td><td><span class="it"><i class="dot" style="background:var(--cash)"></i><i class="dot" style="background:var(--gift)"></i>아동기본수당 월 ${man(r.basicMonthly)} × ${block.length}개월</span></td><td><span class="amt num">${man(sum)}</span><span class="cum num">${man(cum)}</span></td></tr>`;
   }
-  $('timeline').innerHTML = t;
+  $('ledger').innerHTML = rowsHtml;
 }
 
-// ── 이벤트 연결 ──
+/** 버튼형 선택 묶음 연결 */
+function bindSeg(box, onPick) {
+  box.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => {
+    box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+    onPick(btn.dataset.v);
+    render();
+  }));
+}
 bindSeg($('orderSeg'), (v) => { state.order = +v; });
 document.querySelectorAll('[data-scn]').forEach((box) => bindSeg(box, (v) => { state.scenario[box.dataset.scn] = v; }));
 ['birthDate', 'preferred', 'daycare', 'daycareDate', 'legacyRegion'].forEach((id) => {
@@ -828,6 +849,7 @@ document.querySelectorAll('[data-scn]').forEach((box) => bindSeg(box, (v) => { s
   $(id).addEventListener('change', render);
 });
 render();
+}
 </script>
 </body>
 </html>
