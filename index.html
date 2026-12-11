@@ -89,6 +89,7 @@
 
   /* 시나리오 토글 묶음 */
   .scn { border-top: 1px dashed var(--line); padding-top: 12px; margin-top: 12px; }
+  details.scn > summary { font-weight: 700; cursor: pointer; padding: 4px 0; }
   .scn .q { font-weight: 700; font-size: .95rem; margin-bottom: 6px; }
   .scn .seg button { font-size: .88rem; text-align: left; line-height: 1.35; }
 
@@ -206,41 +207,43 @@
     </div>
 
     <!-- 미확정 항목 시나리오 -->
-    <div class="scn" id="scnBox">
-      <h3 style="margin-top:0">② 아직 정해지지 않은 부분, 어떻게 가정할까요?</h3>
-      <p class="hint">정부가 세부 기준(시행령)을 아직 발표하지 않은 항목이에요. 기본값은 가정 A이고, 결과 아래에서 다른 가정일 때 얼마나 달라지는지도 보여드려요.</p>
+    <!-- 정부 세부 기준이 아직 없는 항목: 기본은 접어 두고 "가장 유력한 경우(A)"로 계산.
+         궁금한 사람만 펼쳐서 바꿔 보게 한다. 결과에는 최소~최대 범위를 함께 보여준다. -->
+    <details class="scn" id="scnBox">
+      <summary>정부가 아직 정하지 않은 부분 직접 바꿔 보기 <span class="hint">(안 건드려도 돼요)</span></summary>
+      <p class="hint" style="margin-top:8px">새 제도의 큰 틀(금액·시작일)은 확정됐지만, 아래처럼 <b>경계에 걸린 경우를 어떻게 처리할지</b>는 아직 발표되지 않았어요. 계산기는 가장 유력한 경우(①번)로 계산하고, 결과에 "최소~최대"를 함께 보여드려요.</p>
 
       <div class="field" id="scnRetroField">
-        <div class="q">1~6월생의 가정보육 가산금(월 30만 원), 출생 월부터 소급될까요?</div>
+        <div class="q">Q1. 1~6월생도 태어난 달부터 6월까지의 '집에서 키우는 수당(월 30만 원)'을 받을까요?</div>
+        <p class="hint" style="margin:0 0 8px">이 수당은 7월에 생기는 새 제도예요. 1~6월생에게 지난 몇 달 치를 거슬러 줄지가 미정이에요.</p>
         <div class="seg" data-scn="retroBonus">
-          <button type="button" data-v="A" aria-pressed="true">A. 소급해서 7월에 한꺼번에 지급</button>
-          <button type="button" data-v="B" aria-pressed="false">B. 2027년 7월분부터만 지급</button>
+          <button type="button" data-v="A" aria-pressed="true">① 받는다 (밀린 몇 달 치를 7월에 한꺼번에)</button>
+          <button type="button" data-v="B" aria-pressed="false">② 못 받는다 (7월분부터만)</button>
         </div>
       </div>
       <div class="field" id="scnDeductField">
-        <div class="q">1~6월에 어린이집을 다녔다면, 7월 정산 때 아이맞이지원금에서 무엇까지 뺄까요?</div>
-        <!-- 배경 설명: 어린이집에 다니는 0세는 부모급여 100만 원이 '어린이집 보육료 58.4만 원(바우처)'과
-             '부모 통장 현금 41.6만 원'으로 나뉘어 나간다. 정부가 정산 때 이 중 어디까지를 '이미 받은 돈'으로 볼지 미발표 -->
-        <p class="hint" style="margin:0 0 8px">어린이집에 다니면 부모급여 월 100만 원이 <b>어린이집 보육료 58.4만 원(바우처, 어린이집으로 바로 감)</b>과 <b>부모 통장 41.6만 원(현금)</b>으로 나뉘어 나가요. 정산 때 어디까지를 "이미 받은 돈"으로 볼지 아직 발표되지 않았어요.</p>
+        <div class="q">Q2. 1~6월에 어린이집을 다녔다면, 7월 정산 때 무엇까지 빼고 줄까요?</div>
+        <p class="hint" style="margin:0 0 8px">어린이집에 다니면 부모급여 월 100만 원이 <b>어린이집으로 바로 가는 보육료 58.4만 원</b>과 <b>부모 통장에 들어오는 41.6만 원</b>으로 나뉘어요. 7월 정산 때 아이맞이지원금에서 둘 다 뺄지, 통장에 들어온 돈만 뺄지가 미정이에요.</p>
         <div class="seg" data-scn="deductScope">
-          <button type="button" data-v="A" aria-pressed="true">A. 보육료까지 받은 걸로 보고 뺌 (어린이집 다닌 달마다 100만 원 차감)</button>
-          <button type="button" data-v="B" aria-pressed="false">B. 부모 통장에 들어온 현금만 뺌 (어린이집 다닌 달마다 41.6만 원 차감)</button>
+          <button type="button" data-v="A" aria-pressed="true">① 둘 다 뺀다 (어린이집 다닌 달마다 100만 원씩)</button>
+          <button type="button" data-v="B" aria-pressed="false">② 통장에 들어온 돈만 뺀다 (달마다 41.6만 원씩)</button>
         </div>
       </div>
       <div class="field" id="scnEntryField">
-        <div class="q">어린이집에 처음 간 달의 가정보육 가산금은?</div>
+        <div class="q">Q3. 어린이집에 처음 간 달에도 '집에서 키우는 수당(월 30만 원)'이 나올까요?</div>
+        <p class="hint" style="margin:0 0 8px">예를 들어 15일에 입소하면 그 달 절반은 집에서 키운 셈이에요. 이 달을 어떻게 칠지가 미정이에요.</p>
         <div class="seg" data-scn="entryBonus">
-          <button type="button" data-v="A" aria-pressed="true">A. 입소 전 날짜만큼 일할</button>
-          <button type="button" data-v="B" aria-pressed="false">B. 그 달은 전액</button>
-          <button type="button" data-v="C" aria-pressed="false">C. 그 달부터 없음</button>
+          <button type="button" data-v="A" aria-pressed="true">① 집에 있던 날만큼만 나온다</button>
+          <button type="button" data-v="B" aria-pressed="false">② 그 달은 다 나온다</button>
+          <button type="button" data-v="C" aria-pressed="false">③ 그 달부터 안 나온다</button>
         </div>
       </div>
-    </div>
+    </details>
   </section>
 
   <!-- ══════════════ 결과 ══════════════ -->
   <section class="card" aria-labelledby="out-title" aria-live="polite">
-    <h2 id="out-title">③ 계산 결과</h2>
+    <h2 id="out-title">② 계산 결과</h2>
     <div id="result"></div>
   </section>
 
@@ -250,8 +253,8 @@
   </section>
 
   <section class="card hidden" id="impactCard" aria-labelledby="impact-title">
-    <h2 id="impact-title">가정이 달라지면?</h2>
-    <p class="hint">위에서 고른 가정을 하나씩 바꿨을 때 13세까지 총액이 얼마나 달라지는지예요.</p>
+    <h2 id="impact-title">금액이 달라질 수 있는 부분</h2>
+    <p class="hint">정부가 아직 정하지 않은 부분이 지금 계산과 다르게 정해지면, 13세까지 총액이 이만큼 달라져요.</p>
     <ul class="impact" id="impact"></ul>
   </section>
 
@@ -273,7 +276,7 @@
       <tr><th>항목</th><th>일반지역</th><th>우대지역</th><th>지급 방식</th></tr>
       <tr><td>아이맞이지원금<span class="badge ok">확정</span></td><td>첫째 1,000만 원<br>둘째 1,200만 원<br>셋째 이상 1,500만 원</td><td>각 +500만 원<br>(최대 2,000만 원)</td><td>생후 1년간 분기별 4회, 현금</td></tr>
       <tr><td>아동기본수당<span class="badge ok">확정</span></td><td>월 20만 원</td><td>월 30만 원</td><td>절반 현금 + 절반 지역사랑상품권, 출생 월부터 13세 생일이 있는 달의 전달까지(156개월)</td></tr>
-      <tr><td>가정보육 가산금<span class="badge ok">확정</span></td><td colspan="2">0~1세(생후 24개월 미만) 어린이집 미이용 시 월 30만 원</td><td>현금</td></tr>
+      <tr><td>가정보육 가산금<br><small>(집에서 키우면 주는 수당)</small><span class="badge ok">확정</span></td><td colspan="2">0~1세(생후 24개월 미만) 어린이집 미이용 시 월 30만 원</td><td>현금</td></tr>
     </table>
 
     <h3>1~6월생: 기존 제도로 먼저 받고 7월에 정산<span class="badge ok">확정</span></h3>
@@ -301,7 +304,7 @@
     <h3>미확정이라 가정한 부분<span class="badge guess">추정</span></h3>
     <ul>
       <li><b>우대지역 범위:</b> 발표 전이라 직접 고르게 했어요.</li>
-      <li><b>가산금 소급·정산 차감 범위·입소 월 가산금:</b> 위 ②에서 A/B(/C)로 고를 수 있어요.</li>
+      <li><b>Q1~Q3 (수당 소급, 정산 때 빼는 돈, 어린이집 처음 간 달):</b> 입력란 아래 "직접 바꿔 보기"에서 고를 수 있어요.</li>
       <li><b>아이맞이지원금 회차:</b> 출생 월, 3·6·9개월 뒤에 1/4씩 준다고 가정했어요. 1~6월생은 이미 받은 금액을 앞 회차부터 빼고, 7월 이전 회차의 남은 금액은 7월에 함께 받는다고 계산했어요. 총액에는 영향이 없고 받는 달만 달라져요.</li>
       <li><b>아동기본수당 차액의 형태:</b> 현금인지 상품권인지 발표되지 않아 "형태 미정"으로 표시해요.</li>
       <li>13세까지 금액은 현재 단가가 그대로 유지된다고 보고 계산했어요.</li>
@@ -313,8 +316,8 @@
     <h2 id="faq-title">자주 묻는 질문</h2>
     <details open>
       <summary>몇 월에 낳는 게 유리한가요?</summary>
-      <p>가산금 소급(가정 A)까지 이뤄진다면 <b>1월생이든 7월생이든 총액은 같아요.</b> 상반기에 미리 받은 부모급여·첫만남이용권은 아이맞이지원금에서 빼고, 아동수당은 차액을 채워 주기 때문이에요. 달라지는 건 <b>받는 시점과 형태</b>(바우처·현금·상품권)예요.</p>
-      <p>다만 가산금이 소급되지 않으면(가정 B) 1~6월생은 상반기 개월 수 × 30만 원만큼 적게 받아요. 1월생이면 최대 180만 원이에요.</p>
+      <p>1~6월분 집에서 키우는 수당까지 소급된다면(Q1 ①) <b>1월생이든 7월생이든 총액은 같아요.</b> 상반기에 미리 받은 부모급여·첫만남이용권은 아이맞이지원금에서 빼고, 아동수당은 차액을 채워 주기 때문이에요. 달라지는 건 <b>받는 시점과 형태</b>(바우처·현금·상품권)예요.</p>
+      <p>다만 소급되지 않으면(Q1 ②) 1~6월생은 상반기 개월 수 × 30만 원만큼 적게 받아요. 1월생이면 최대 180만 원이에요.</p>
     </details>
     <details>
       <summary>예전에는 부모급여가 1,800만 원이었는데 줄어든 건가요?</summary>
@@ -670,12 +673,22 @@ function bindSeg(container, onPick) {
   });
 }
 
+/** 미발표 기준 Q1~Q3의 모든 조합(2×2×3)으로 13세까지 총액의 최소·최대 */
+function totalRange(input) {
+  let min = Infinity, max = -Infinity;
+  for (const retroBonus of ['A', 'B']) for (const deductScope of ['A', 'B']) for (const entryBonus of ['A', 'B', 'C']) {
+    const t = calculate(input, { retroBonus, deductScope, entryBonus }).totals.y13.total;
+    min = Math.min(min, t); max = Math.max(max, t);
+  }
+  return { min, max };
+}
+
 /** 시나리오 항목을 하나씩 바꿔 13세까지 총액 차이를 계산 */
 function scenarioImpacts(input, base) {
   const defs = [
-    { key: 'retroBonus', name: '가산금 소급', opts: { A: '소급', B: '7월부터만' } },
-    { key: 'deductScope', name: '정산 시 부모급여 차감', opts: { A: '바우처 포함 전액', B: '현금 차액만' } },
-    { key: 'entryBonus', name: '입소 달 가산금', opts: { A: '일할', B: '전액', C: '없음' } },
+    { key: 'retroBonus', name: 'Q1. 1~6월분 집에서 키우는 수당', opts: { A: '받는다', B: '못 받는다' } },
+    { key: 'deductScope', name: 'Q2. 7월 정산 때 빼는 돈', opts: { A: '보육료+통장 둘 다', B: '통장에 들어온 돈만' } },
+    { key: 'entryBonus', name: 'Q3. 어린이집 처음 간 달의 수당', opts: { A: '집에 있던 날만큼', B: '그 달은 다', C: '그 달부터 없음' } },
   ];
   const baseTotal = calculate(input, state.scenario).totals.y13.total;
   const out = [];
@@ -683,7 +696,7 @@ function scenarioImpacts(input, base) {
     for (const v of Object.keys(d.opts)) {
       if (v === state.scenario[d.key]) continue;
       const alt = calculate(input, { ...state.scenario, [d.key]: v }).totals.y13.total;
-      out.push({ text: `${d.name}: ${d.opts[state.scenario[d.key]]} → ${v}. ${d.opts[v]}`, diff: alt - baseTotal });
+      out.push({ text: `${d.name}: "${d.opts[v]}"인 경우`, diff: alt - baseTotal });
     }
   }
   return out;
@@ -700,6 +713,8 @@ function render() {
   $('scnRetroField').classList.toggle('hidden', !b);
   $('scnDeductField').classList.toggle('hidden', !(b && input.daycare));
   $('scnEntryField').classList.toggle('hidden', !input.daycare);
+  // 해당되는 미정 항목이 하나도 없으면(7월 이후 출생 + 가정양육) 묶음 자체를 숨김
+  $('scnBox').classList.toggle('hidden', !(b || input.daycare));
   // 어린이집 입소일 기본값: 비어 있으면 출생 12개월 뒤 1일
   if (input.daycare && !input.daycareDate && input.birthDate) {
     const [y, m] = input.birthDate.split('-').map(Number);
@@ -730,6 +745,11 @@ function render() {
       <div class="total-box alt"><div class="k">13세까지 총액</div><div class="v" title="${won(r.totals.y13.total)}">${man(r.totals.y13.total)}</div><div class="mix">${mix(r.totals.y13)}</div></div>
     </div>
     <p style="margin-top:12px">아이맞이지원금 <b>${man(r.welcomeBase)}</b>, 아동기본수당 <b>월 ${man(r.basicMonthly)}</b> 기준이에요.</p>`;
+  // 미발표 기준(Q1~Q3)의 모든 조합으로 계산해 최소~최대 범위를 보여준다
+  const range = totalRange(input);
+  if (range.min !== range.max) {
+    html += `<div class="notice">⚖️ 정부가 아직 정하지 않은 부분에 따라 13세까지 총액은 <b>${man(range.min)} ~ ${man(range.max)}</b> 사이가 될 수 있어요. 위 금액은 가장 유력한 경우로 계산했어요. 무엇이 달라지는지는 아래 "금액이 달라질 수 있는 부분"에서 볼 수 있어요.</div>`;
+  }
   if (r.settlement) {
     html += `<div class="notice">📌 ${ymKo(input.birthDate.slice(0, 7))}생은 <b>2027년 6월까지 기존 제도</b>(첫만남이용권·부모급여·아동수당)로 받고, <b>2027년 7월에 새 제도로 정산</b>돼요. 아래 정산 내역을 확인해 보세요.</div>`;
   }
@@ -752,7 +772,7 @@ function render() {
       [`새 금액 ${s.legacyMonths}개월분 − 받은 아동수당`, `${won(s.basicNew)} − ${won(s.legacyChild)}`],
       ['= 7월 지급', won(s.basicDiff)],
       ['<b>② 가정보육 가산금 소급</b>', null],
-      [state.scenario.retroBonus === 'A' ? '출생 월~6월분 (가정 A)' : '소급 없음 (가정 B)', won(s.bonusRetro)],
+      [state.scenario.retroBonus === 'A' ? '출생 월~6월분 (Q1 ①)' : '소급 없음 (Q1 ②)', won(s.bonusRetro)],
       ['<b>③ 아이맞이지원금</b>', null],
       [`총액 − 차감액 (첫만남 + 부모급여${state.scenario.deductScope === 'A' ? ' 바우처 포함' : ' 현금만'})`, `${won(s.welcomeBase)} − ${won(s.deduction)}`],
       ['= 앞으로 받을 금액', won(s.welcomeRemain)],
