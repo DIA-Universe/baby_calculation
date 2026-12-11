@@ -191,6 +191,15 @@
     background: #03c75a; color: #fff; font-weight: 700; text-decoration: none; font-size: 15px; }
   .btn-blog:hover { filter: brightness(.95); }
 
+  /* 함께 보면 좋은 사이트 (하단, 가볍게) */
+  .more { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+  .more a { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-md);
+    background: var(--paper); border: 1px solid var(--paper-line); color: var(--ink); text-decoration: none; }
+  .more a:hover { background: var(--pink-soft); }
+  .more svg { width: 40px; height: 40px; flex: none; }
+  .more b { font-family: var(--round); font-weight: 400; font-size: 18px; display: block; line-height: 1.2; }
+  .more small { color: var(--ink-2); font-size: 13px; }
+
   /* ── 계산 기준·FAQ ── */
   .about { max-width: 1120px; margin: 0 auto; padding: 8px 20px 56px; }
   .about-in { max-width: 720px; }
@@ -436,6 +445,20 @@
         <summary>지자체 출산지원금도 들어가 있나요?</summary>
         <p>아니요. 시·군·구가 따로 주는 출산지원금, 육아휴직급여, 세금 혜택은 넣지 않았어요. 사는 지자체 공고를 따로 확인해 주세요.</p>
       </details>
+    </div>
+
+    <!-- 같은 팀이 운영하는 다른 사이트 소개 (가볍게) -->
+    <h2>쉬어 가며 구경해요</h2>
+    <p class="hint" style="margin:0">계산기를 만든 팀이 운영하는 다른 사이트도 놀러 오세요.</p>
+    <div class="more">
+      <a href="https://taro.bom-mate.com/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="4" width="22" height="32" rx="4" fill="#f6b3b8"/><rect x="12" y="7" width="16" height="26" rx="2.5" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M20 13 l2 4.5 4.5 .5 -3.4 3 1 4.6 -4.1-2.4 -4.1 2.4 1-4.6 -3.4-3 4.5-.5z" fill="#fff"/></svg>
+        <span><b>봄 타로</b><small>마음속 질문, 카드에게 살짝 물어봐요</small></span>
+      </a>
+      <a href="https://saju.bom-mate.com/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ffe58a"/><path d="M25 10 a10 10 0 1 0 5 15 a8 8 0 1 1 -5 -15z" fill="#f5b700"/><circle cx="13" cy="15" r="1.6" fill="#fff"/><circle cx="16" cy="27" r="1.2" fill="#fff"/></svg>
+        <span><b>봄 사주</b><small>우리 아기 태어난 날, 어떤 기운일까요?</small></span>
+      </a>
     </div>
 
     <footer>
