@@ -9,33 +9,40 @@
 <!-- 네이버 블로그·카카오톡 링크 미리보기용 OG 태그 -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="2027년생, 나라에서 얼마나 받을까? 출생아 지원금 계산기">
-<meta property="og:description" content="출생일만 넣으면 아이맞이지원금·아동기본수당·7월 정산까지 통장 내역처럼 보여드려요.">
+<meta property="og:description" content="출생일만 알려주시면 우리 아기 앞으로 들어올 지원금을 통장처럼 정리해 드려요. MY 일상수집(kenso_mom)이 만들었어요.">
 <meta property="og:locale" content="ko_KR">
-<meta name="theme-color" content="#18322a">
+<meta name="theme-color" content="#fbdfd3">
 <!-- 글꼴: Pretendard (오픈소스, github.com/orioncactus/pretendard, SIL OFL). 못 불러오면 시스템 글꼴로 대체 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<!-- 본문 글꼴 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-  /* VOICE: 다정하지만 숫자는 정확한 "아이 앞으로 만든 통장"
+  /* VOICE: 다정하고 귀여운 말투, 숫자는 정확한 "우리 아기 첫 통장"
      IDEA: 결과를 은행 통장(예금 거래 내역)처럼, 날짜별 입금과 누적 잔액으로 보여준다
      PICTURE: 세이지색 통장 종이 + 인쇄된 줄무늬 + 7월 정산 칸에 찍힌 붉은 도장
-     COLOUR/TYPE: 짙은 숲색 잉크, 연한 세이지 종이, 도장 빨강 하나. Pretendard 한 가족, 숫자는 고정폭
+     COLOUR/TYPE: kenso_mom 블로그 배너 색(복숭아 바탕, 딸기우유 핑크, 코코아 브라운)에 맞춤. 제목·큰 숫자는 둥근 Jua, 본문은 Pretendard
      LAYOUT: 모바일은 입력 → 통장 순서, 넓은 화면은 왼쪽 입력(고정) + 오른쪽 통장 */
   :root {
     color-scheme: light;
     --bg: #ffffff;
-    --paper: #eef4ec;      /* 통장 종이 */
-    --paper-line: #dbe6d8; /* 통장 인쇄 줄 */
-    --ink: #18322a;        /* 본문·숫자 잉크 */
-    --ink-2: #566a61;      /* 보조 글자 */
-    --line: #e2e8e3;
-    --seal: #d2333b;       /* 도장 빨강: 정산·경고에만 */
-    --cash: #1f7a55;
+    --paper: #fff6f1;      /* 통장 종이 */
+    --paper-line: #f4ddd3; /* 통장 인쇄 줄 */
+    --ink: #4e3a33;        /* 본문·숫자 잉크 */
+    --ink-2: #85695f;      /* 보조 글자 */
+    --line: #f0e1da;
+    --seal: #e26d7c;       /* 도장 빨강: 정산·경고에만 */
+    --cash: #4f9a72;
     --gift: #b7800f;
-    --voucher: #3566ad;
+    --voucher: #4f86c6;
+    --mint: #f6b3b8;       /* 통장 표지 (배너의 핑크) */
+    --chick: #ffe58a;      /* 병아리 노랑 포인트 */
+    --pink-soft: #ffe9e6;
+    --round: "Jua", "Pretendard Variable", Pretendard, sans-serif;
     --tbd: #8b918e;
-    --field: #f6f8f6;
-    --r-lg: 20px;
-    --r-md: 12px;
+    --field: #fffaf7;
+    --r-lg: 28px;
+    --r-md: 18px;
   }
   * { box-sizing: border-box; min-width: 0; }
   html { -webkit-text-size-adjust: 100%; }
@@ -52,7 +59,13 @@
   /* ── 머리말 ── */
   .top { max-width: 1120px; margin: 0 auto; padding: 28px 20px 8px; }
   .basis { font-size: 13px; color: var(--ink-2); }
-  h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.15; letter-spacing: -0.02em; margin: 6px 0 10px; text-wrap: balance; font-weight: 800; }
+  h1 { font-family: var(--round); font-weight: 400; font-size: clamp(32px, 7vw, 50px); line-height: 1.15; margin: 10px 0 10px; text-wrap: balance; }
+  h1 .tw { display: inline-block; width: .9em; height: .9em; vertical-align: -0.08em; margin-left: .15em; }
+  /* 블로그 배지 (머리말) */
+  .made-by { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink);
+    background: var(--chick); border-radius: 999px; padding: 6px 14px 6px 6px; font-size: 14px; font-weight: 600; }
+  .made-by img, .made-by svg { width: 26px; height: 26px; flex: none; }
+  .made-by:hover { filter: brightness(.97); }
   .lead { color: var(--ink-2); max-width: 36em; margin: 0; }
 
   /* ── 두 단 배치 ── */
@@ -70,12 +83,14 @@
     width: 100%; font: inherit; font-size: 16px; min-height: 48px; padding: 10px 14px;
     border: 1px solid var(--line); border-radius: var(--r-md); background: var(--field); color: var(--ink);
   }
-  .seg { display: flex; gap: 4px; padding: 4px; background: var(--field); border: 1px solid var(--line); border-radius: var(--r-md); }
+  .seg { display: flex; gap: 4px; padding: 4px; background: var(--field); border: 1px solid var(--line); border-radius: 999px; }
+  .seg.stack { border-radius: var(--r-md); }
   .seg button {
-    flex: 1 1 0; font: inherit; font-size: 15px; min-height: 42px; padding: 8px 6px; border: 0; border-radius: 9px;
+    flex: 1 1 0; font: inherit; font-size: 15px; min-height: 42px; padding: 8px 6px; border: 0; border-radius: 999px;
     background: transparent; color: var(--ink-2); cursor: pointer; line-height: 1.3;
   }
-  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 700; }
+  .seg button[aria-pressed="true"] { background: var(--mint); color: var(--ink); font-weight: 700; box-shadow: 0 2px 0 rgba(36,70,60,.18); }
+  .seg.stack button { border-radius: 12px; }
   .seg.stack { flex-direction: column; }
   .seg.stack button { text-align: left; padding: 10px 12px; }
   .row-toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-md); }
@@ -84,7 +99,10 @@
   .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
   .switch span { position: absolute; inset: 0; border-radius: 999px; background: #cfd8d2; transition: background .2s; }
   .switch span::before { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(24,50,42,.25); transition: transform .2s; }
-  .switch input:checked + span { background: var(--cash); }
+  .switch input:checked + span { background: var(--mint); }
+  /* 상단 블로그 배너 */
+  .hero-banner { display: block; background: #fbdfd3; }
+  .hero-banner img { display: block; width: 100%; max-width: 1120px; height: auto; margin: 0 auto; aspect-ratio: 961 / 219; }
   .switch input:checked + span::before { transform: translateX(22px); }
   .switch input:focus-visible + span { outline: 2px solid var(--voucher); outline-offset: 2px; }
   .sub { margin-top: 10px; }
@@ -98,11 +116,13 @@
     background: var(--paper); border-radius: var(--r-lg); overflow: hidden;
     border: 1px solid var(--paper-line);
   }
-  .book-head { background: var(--ink); color: #fff; padding: 22px 22px 20px; }
-  .book-head .owner { font-size: 14px; opacity: .8; }
-  .balance { font-size: clamp(38px, 9vw, 60px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin: 6px 0 4px; }
+  .book-head { position: relative; background: var(--mint); color: var(--ink); padding: 22px 22px 20px; }
+  .book-head .baby { position: absolute; right: 16px; top: 14px; width: 84px; height: 84px; }
+  .book-head .owner { padding-right: 92px; }
+  .book-head .owner { font-size: 14px; }
+  .balance { font-family: var(--round); font-weight: 400; font-size: clamp(44px, 11vw, 68px); line-height: 1.05; margin: 8px 0 4px; }
   .balance small { font-size: .4em; font-weight: 600; letter-spacing: 0; margin-left: 4px; }
-  .head-sub { font-size: 15px; opacity: .9; }
+  .head-sub { font-size: 15px; }
   .head-sub b { font-weight: 700; }
   .book-body { padding: 18px 22px 24px; }
   .mixbar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--paper-line); margin: 4px 0 8px; }
@@ -114,14 +134,14 @@
   .note b { font-weight: 700; }
   .error { color: var(--seal); font-weight: 700; padding: 28px 22px; }
 
-  h2.sec { font-size: 18px; margin: 26px 0 10px; letter-spacing: -0.01em; }
+  h2.sec { font-family: var(--round); font-weight: 400; font-size: 21px; margin: 28px 0 10px; }
 
   /* 7월 정산 전표 + 도장 */
   .slip { position: relative; background: #fff; border-radius: var(--r-md); padding: 16px 16px 14px; }
   .slip-title { display: flex; align-items: center; justify-content: space-between; }
   .seal {
     width: 58px; height: 58px; font-size: 13px !important; margin: -6px 6px -10px 0; border: 3px solid var(--seal); border-radius: 50%;
-    color: var(--seal); display: grid; place-items: center; text-align: center; font-weight: 800; font-size: 14px; line-height: 1.15;
+    color: var(--seal); display: grid; place-items: center; text-align: center; font-family: var(--round); font-weight: 400; font-size: 14px; line-height: 1.15; background: var(--pink-soft);
     transform: rotate(-12deg); opacity: .85;
   }
   .slip table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -144,11 +164,11 @@
   /* 거래 내역 (통장 줄) */
   .ledger { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
   .ledger col.d { width: 74px; } .ledger col.a { width: 104px; }
-  .ledger th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 0 0 6px; border-bottom: 2px solid var(--ink); }
+  .ledger th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 0 0 6px; border-bottom: 2px dashed var(--mint); }
   .ledger th:last-child, .ledger td:last-child { text-align: right; }
   .ledger td { padding: 9px 0; border-bottom: 1px solid var(--paper-line); vertical-align: top; }
   .ledger td:first-child { color: var(--ink-2); font-size: 13px; line-height: 1.35; }
-  .ledger tr.settle td { background: rgba(210, 51, 59, .06); }
+  .ledger tr.settle td { background: var(--pink-soft); }
   .ledger tr.settle td:first-child { color: var(--seal); font-weight: 700; }
   .ledger .it { display: block; line-height: 1.4; margin-bottom: 3px; }
   .ledger .it small { color: var(--ink-2); }
@@ -156,10 +176,20 @@
   .ledger .cum { font-size: 12px; color: var(--ink-2); display: block; }
   .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 2px; }
 
+  /* 블로그 홍보 카드 */
+  .promo { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 14px; align-items: center;
+    background: #fff; border: 2px solid var(--chick); border-radius: var(--r-lg); padding: 16px 18px; margin-top: 28px; }
+  .promo svg { width: 72px; height: 72px; }
+  .promo b { font-family: var(--round); font-weight: 400; font-size: 19px; display: block; line-height: 1.3; }
+  .promo p { margin: 4px 0 10px; font-size: 14px; color: var(--ink-2); }
+  .btn-blog { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
+    background: #03c75a; color: #fff; font-weight: 700; text-decoration: none; font-size: 15px; }
+  .btn-blog:hover { filter: brightness(.95); }
+
   /* ── 계산 기준·FAQ ── */
   .about { max-width: 1120px; margin: 0 auto; padding: 8px 20px 56px; }
   .about-in { max-width: 720px; }
-  .about h2 { font-size: 22px; margin: 36px 0 12px; letter-spacing: -0.01em; }
+  .about h2 { font-family: var(--round); font-weight: 400; font-size: 26px; margin: 36px 0 12px; }
   .about h3 { font-size: 16px; margin: 22px 0 8px; }
   .about ul { padding-left: 1.2em; margin: 0 0 10px; }
   .about li { margin-bottom: 6px; }
@@ -174,6 +204,10 @@
   .faq summary { cursor: pointer; font-weight: 700; }
   .faq p { margin: 10px 0 0; }
   footer { font-size: 13px; color: var(--ink-2); margin-top: 36px; }
+  @media (max-width: 480px) {
+    .promo { grid-template-columns: 48px minmax(0,1fr); padding: 14px; }
+    .promo svg { width: 48px; height: 48px; align-self: start; }
+  }
   @media (max-width: 420px) {
     .ledger col.d { width: 60px; } .ledger col.a { width: 92px; }
     .book-body, .book-head { padding-left: 16px; padding-right: 16px; }
@@ -181,23 +215,52 @@
 </style>
 </head>
 <body>
+<!-- 그림 모음: <use>로 재사용 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="baby" viewBox="0 0 100 100">
+      <circle cx="50" cy="54" r="38" fill="#ffe3d3"/>
+      <path d="M14 50 C14 20 86 20 86 50 C76 36 24 36 14 50Z" fill="#ffe58a"/>
+      <circle cx="50" cy="18" r="7" fill="#ffe58a"/>
+      <circle cx="37" cy="56" r="4.2" fill="#24463c"/><circle cx="63" cy="56" r="4.2" fill="#24463c"/>
+      <circle cx="38.4" cy="54.6" r="1.3" fill="#fff"/><circle cx="64.4" cy="54.6" r="1.3" fill="#fff"/>
+      <ellipse cx="27" cy="67" rx="7" ry="4.5" fill="#ffb3c1" opacity=".8"/><ellipse cx="73" cy="67" rx="7" ry="4.5" fill="#ffb3c1" opacity=".8"/>
+      <path d="M43 68 Q50 75 57 68" stroke="#24463c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="chick" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="60" rx="34" ry="32" fill="#ffd84d"/>
+      <path d="M44 24 Q50 12 56 24" stroke="#f5b700" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="39" cy="54" r="4" fill="#24463c"/><circle cx="61" cy="54" r="4" fill="#24463c"/>
+      <path d="M44 63 L56 63 L50 71Z" fill="#ff9a3c"/>
+      <ellipse cx="30" cy="66" rx="6" ry="4" fill="#ffa8b8" opacity=".85"/><ellipse cx="70" cy="66" rx="6" ry="4" fill="#ffa8b8" opacity=".85"/>
+      <path d="M18 64 Q8 56 14 46" stroke="#f5b700" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+<a class="hero-banner" href="https://blog.naver.com/kenso_mom" target="_blank" rel="noopener" aria-label="kenso_mom의 MY 일상수집 블로그로 가기">
+  <picture>
+    <source srcset="assets/banner.webp" type="image/webp">
+    <img src="assets/banner.jpg" alt="MY 일상수집 KENSO_MOM 블로그 배너: 엄마, 아빠, 아기, 강아지가 함께 웃는 그림" width="961" height="219">
+  </picture>
+</a>
 <header class="top">
-  <div class="basis">2026년 12월 3일 국회 예산 확정 보도 기준</div>
-  <h1>2027년생, 나라에서 얼마나 받을까?</h1>
-  <p class="lead">출생일만 넣으면 아이 앞으로 들어오는 정부 지원금을 통장 내역처럼 보여드려요. 언제, 얼마를, 현금·상품권·바우처 중 무엇으로 받는지까지 나와요.</p>
+  <a class="made-by" href="https://blog.naver.com/kenso_mom" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#chick"/></svg>MY 일상수집 · kenso_mom이 직접 만든 계산기예요</a>
+  <h1>우리 2027년생 아기,<br>나라에서 얼마나 받을까요?</h1>
+  <p class="lead">출생일만 살짝 알려주세요. 우리 아기 앞으로 들어올 정부 지원금을 통장처럼 차곡차곡 정리해 드릴게요. 언제, 얼마를, 현금·상품권·바우처 중 무엇으로 받는지도 한눈에 보여드려요.</p>
+  <p class="basis">2026년 12월 3일 국회 예산 확정 보도를 기준으로 계산했어요.</p>
 </header>
 
 <div class="layout">
   <!-- ══════════════ 입력 ══════════════ -->
   <section class="form" aria-label="아이 정보 입력">
     <div>
-      <label class="q-label" for="birthDate">출생일 (또는 출산 예정일)</label>
+      <label class="q-label" for="birthDate">아기 생일 (출산 예정일도 괜찮아요)</label>
       <input type="date" id="birthDate" min="2027-01-01" max="2027-12-31" value="2027-05-30">
-      <p class="hint">2027년 1월 1일 ~ 12월 31일</p>
+      <p class="hint">2027년 1월 1일부터 12월 31일 사이로 넣어 주세요.</p>
     </div>
 
     <div>
-      <span class="q-label" id="order-label">몇째 아이인가요?</span>
+      <span class="q-label" id="order-label">몇째 아기인가요?</span>
       <div class="seg" role="group" aria-labelledby="order-label" id="orderSeg">
         <button type="button" data-v="1" aria-pressed="true">첫째</button>
         <button type="button" data-v="2" aria-pressed="false">둘째</button>
@@ -206,13 +269,13 @@
     </div>
 
     <div class="row-toggle">
-      <div><b>우대지역에 살아요</b><p class="hint">아이맞이지원금 +500만 원, 매달 수당 30만 원. 명단은 발표 전이에요(인구감소지역 89곳이 유력).</p></div>
+      <div><b>우대지역에 살고 있어요</b><p class="hint">켜면 아이맞이지원금이 500만 원 더, 매달 수당은 30만 원이 돼요. 명단은 아직 발표 전인데 인구감소지역 89곳이 유력해요.</p></div>
       <label class="switch"><input type="checkbox" id="preferred" aria-label="우대지역 거주"><span></span></label>
     </div>
 
     <div>
       <div class="row-toggle">
-        <div><b>어린이집에 보낼 거예요</b><p class="hint">생후 24개월 안에 보낼 계획이면 켜 주세요.</p></div>
+        <div><b>어린이집에 보낼 계획이에요</b><p class="hint">두 돌 전에 보낼 생각이면 켜 주세요. 등원하는 날을 넣으면 그만큼 다시 계산해 드려요.</p></div>
         <label class="switch"><input type="checkbox" id="daycare" aria-label="어린이집 등원"><span></span></label>
       </div>
       <div class="sub hidden" id="daycareBox">
@@ -235,8 +298,8 @@
 
     <!-- 정부 세부 기준이 아직 없는 항목: 기본은 접어 두고 가장 유력한 경우(①)로 계산 -->
     <details class="unsure" id="scnBox">
-      <summary>정부가 아직 정하지 않은 부분 바꿔 보기</summary>
-      <p class="hint">큰 틀은 확정됐지만, 제도가 바뀌는 경계에 걸린 경우는 아직 발표 전이에요. 안 건드리면 가장 유력한 경우(①)로 계산해요.</p>
+      <summary>아직 정부가 안 정한 부분 살짝 바꿔 보기</summary>
+      <p class="hint">큰 틀은 정해졌는데, 제도가 바뀌는 시기에 걸친 아기들을 어떻게 챙길지는 아직 발표 전이에요. 그대로 두시면 가장 유력한 경우(①)로 계산해 드려요.</p>
 
       <div class="q" id="scnRetroField">
         <b>1~6월생도 6월까지의 '집에서 키우는 수당'(월 30만 원)을 받을까요?</b>
@@ -281,9 +344,18 @@
       </div>
 
       <div id="ledgerWrap">
-        <h2 class="sec">입금 내역</h2>
+        <h2 class="sec">우리 아기 통장 입금 내역</h2>
         <table class="ledger" id="ledger"></table>
-        <p class="hint">입금일은 매월 25일 전후예요. 어린이집 차액은 다음 달 20일쯤 들어와요. 24개월 뒤부터는 1년씩 묶었어요.</p>
+        <p class="hint">보통 매월 25일 전후로 들어와요. 어린이집 차액은 다음 달 20일쯤이에요. 두 돌 이후는 보기 편하게 1년씩 묶었어요.</p>
+      </div>
+
+      <div class="promo">
+        <svg aria-hidden="true"><use href="#chick"/></svg>
+        <div>
+          <b>이 계산기는 MY 일상수집(kenso_mom)이 만들었어요</b>
+          <p>엄마 아빠가 꼭 챙겨야 할 육아 지원금 소식, 바뀌는 제도도 블로그에서 쉽게 풀어 드릴게요. 시행령이 나오면 이 계산기도 바로 업데이트할게요.</p>
+          <a class="btn-blog" href="https://blog.naver.com/kenso_mom" target="_blank" rel="noopener">MY 일상수집 놀러 가기</a>
+        </div>
       </div>
     </div>
   </section>
@@ -293,6 +365,7 @@
 <section class="about">
   <div class="about-in">
     <h2>이렇게 계산했어요</h2>
+    <p>궁금한 분들을 위해 계산 기준을 모두 적어 둘게요. 확정된 건 <span class="tag-ok">확정</span>, 아직 발표 전이라 가정한 건 <span class="tag-guess">추정</span>으로 표시했어요.</p>
 
     <h3>새 제도 (2027년 7월 시행, 2027년 1월 1일 출생아부터)</h3>
     <div class="tbl-scroll"><table class="rules">
@@ -369,6 +442,7 @@
         <a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/2604/3-1-1-5/parsed/content.view.html" target="_blank" rel="noopener">찾기쉬운생활법령</a>,
         <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148961693" target="_blank" rel="noopener">정책브리핑(아동수당)</a>
       </p>
+      <p>만든 곳: <a href="https://blog.naver.com/kenso_mom" target="_blank" rel="noopener">MY 일상수집 · kenso_mom 네이버 블로그</a> · 계산기 내용이 궁금하거나 틀린 부분이 보이면 블로그에 댓글로 알려 주세요.</p>
       <p>2026년 12월 3일 국회 예산 확정 보도를 바탕으로 만든 참고용 추정치예요. 실제 금액과 방식은 시행령과 지침에 따라 달라질 수 있어요. 정확한 내용은 보건복지상담센터(국번 없이 129)나 주소지 행정복지센터에 확인해 주세요.</p>
     </footer>
   </div>
@@ -749,7 +823,7 @@ function render() {
   const r = calculate(input, state.scenario);
   const wraps = ['settleWrap', 'impactWrap', 'ledgerWrap', 'summary'];
   if (r.error) {
-    $('bookHead').innerHTML = `<div class="owner">정부 지원금 통장</div><div class="error" style="padding:12px 0 0;color:#ffb3b7">${esc(r.error)}</div>`;
+    $('bookHead').innerHTML = `<div class="owner">정부 지원금 통장</div><div class="error" style="padding:12px 0 0">${esc(r.error)}</div>`;
     wraps.forEach((id) => $(id).classList.add('hidden'));
     return;
   }
@@ -759,6 +833,7 @@ function render() {
   // ── 통장 머리: 13세까지 총액(잔액) ──
   const ord = ['', '첫째', '둘째', '셋째 이상'][input.order];
   $('bookHead').innerHTML = `
+    <svg class="baby" aria-hidden="true"><use href="#baby"/></svg>
     <div class="owner">${ymKo(input.birthDate.slice(0, 7))}생 ${ord} 앞으로 들어오는 돈 (13세까지)</div>
     <div class="balance num">${(r.totals.y13.total / 10_000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}<small>만 원</small></div>
     <div class="head-sub">생후 24개월까지 <b class="num">${man(r.totals.m24.total)}</b></div>`;
