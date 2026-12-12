@@ -5,3 +5,11 @@
 - 계산 규칙: `index.html`의 `RULES` 상수 (시행령 발표 시 이 숫자만 수정)
 - 설계: `docs/superpowers/specs/2026-12-11-birth-support-calculator-design.md`
 - 테스트: `node --test tests/calc.test.mjs` (계산 구간만 잘라 검증)
+
+## 육아휴직 급여 계산기 (`parental-leave/`)
+
+- 주소: `https://dia-universe.github.io/baby_calculation/parental-leave/`
+- `parental-leave/index.html` 한 파일 + `parental-leave/assets/` 배너 (루트 `assets/`와 같은 그림을 복사해 둠)
+- 계산 규칙: `index.html`의 `RULES`·`YEARS` 상수, 날짜마다 그해 기준 자동 적용
+- 테스트: `node tests/parental-leave.test.cjs` (계산 구간만 잘라 검산)
+- 출산휴가 계산기(`maternity/`)에서 `?wage=만원&start=YYYY-MM-DD`로 넘어오면 미리 채움

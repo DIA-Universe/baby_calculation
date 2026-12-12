@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 육아휴직 급여 계산기 | 6+6 부모육아휴직제·1년 6개월</title>
+<meta name="claude:search" content="한국 육아휴직 급여를 월 통상임금, 휴직 시작일, 기간으로 계산하는 계산기. 배우자도 육아휴직을 쓰면 6+6 부모육아휴직제 특례와 1년 6개월 연장 조건을 자동으로 따져서, 휴직 개월마다 받는 돈을 은행 통장 내역처럼 보여준다. 복숭아색 통장 종이와 핑크 표지, 둥근 제목 글꼴. 육아휴직 계산기, 육아휴직 급여 계산기, 6+6 계산기와 같다.">
+<meta name="description" content="월급(통상임금)과 휴직 기간만 넣으면 육아휴직 급여를 달마다 통장처럼 보여드려요. 부부가 함께 쓰면 6+6 부모육아휴직제와 1년 6개월 연장까지 자동 계산해요.">
+<!-- 네이버 블로그·카카오톡 링크 미리보기용 OG 태그.
+     GitHub Pages에 올릴 때 같은 저장소의 parental-leave/ 폴더에 둔다고 가정한 주소예요.
+     다른 폴더에 올리면 og:url, og:image 두 줄만 그 주소로 바꿔 주세요. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="육아휴직하면 한 달에 얼마 받을까? 육아휴직 급여 계산기">
+<meta property="og:description" content="월급과 휴직 기간만 알려주시면 육아휴직 급여를 통장처럼 정리해 드려요. 부부 6+6까지 계산돼요. MY 일상수집(kenso_mom)이 만들었어요.">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://dia-universe.github.io/baby_calculation/parental-leave/">
+<meta property="og:image" content="https://dia-universe.github.io/baby_calculation/parental-leave/assets/banner.jpg">
+<meta property="og:image:width" content="961">
+<meta property="og:image:height" content="219">
+<meta name="theme-color" content="#bfe3d4">
+<!-- 글꼴: 제목은 Jua(구글 폰트), 본문은 Pretendard(오픈소스, SIL OFL). 못 불러오면 시스템 글꼴로 대체 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  /* VOICE: 다정하고 귀여운 말투, 숫자는 정확하게 (지원금 계산기와 같은 "통장" 시리즈)
+     IDEA: 육아휴직 급여를 휴직 개월마다 통장에 들어오는 입금 내역으로 보여준다
+     PICTURE: 복숭아색 통장 종이 + 핑크 표지 + 6+6 칸에 찍힌 붉은 도장
+     COLOUR/TYPE: kenso_mom 블로그 배너 색(복숭아 바탕, 딸기우유 핑크, 코코아 브라운). 제목·큰 숫자는 Jua, 본문은 Pretendard
+     LAYOUT: 모바일은 입력 → 통장 순서, 넓은 화면은 왼쪽 입력(고정) + 오른쪽 통장 */
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --paper: #f2faf6;      /* 통장 종이: 연한 민트 (육아휴직 계산기 고유색) */
+    --paper-line: #d3eadf; /* 통장 인쇄 줄 */
+    --ink: #4e3a33;        /* 본문·숫자 잉크 */
+    --ink-2: #85695f;      /* 보조 글자 */
+    --line: #d9ebe2;
+    --seal: #2a7058;       /* 도장·강조: 짙은 세이지 (흰 글씨·연민트 바탕 모두 대비 4.5:1 이상) */
+    --warn: #a84d43;       /* 경고·오류만: 차분한 코랄 */
+    --cash: #31735a;       /* 일반 급여 색 (글자로 쓰여도 대비 4.5:1 이상) */
+    --boost: #2a7058;      /* 6+6으로 늘어난 몫 */
+    --mint: #bfe3d4;       /* 통장 표지·토글: 연한 민트 세이지 (지원금 계산기는 핑크, 출산휴가는 라벤더) */
+    --chick: #ffe58a;      /* 병아리 노랑 포인트 */
+    --pink-soft: #e2f3ea;  /* 이름은 지원금 계산기와 맞춰 두고 값만 민트로 */
+    --blue: #4f86c6;
+    --round: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+    --field: #f8fcfa;
+    --r-lg: 28px;
+    --r-md: 18px;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    word-break: keep-all; overflow-x: clip;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  a { color: var(--blue); }
+  .hidden { display: none !important; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  /* ── 상단 블로그 배너 ── */
+  .hero-banner { display: block; background: #d6eee3; }
+  .hero-banner img { display: block; width: 100%; max-width: 1120px; height: auto; margin: 0 auto; aspect-ratio: 961 / 219; }
+
+  /* ── 머리말 ── */
+  .top { max-width: 1120px; margin: 0 auto; padding: 28px 20px 8px; }
+  .basis { font-size: 13px; color: var(--ink-2); }
+  h1 { font-family: var(--round); font-weight: 400; font-size: clamp(32px, 7vw, 50px); line-height: 1.15; margin: 14px 0 10px; text-wrap: balance; }
+  .made-by { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink);
+    background: var(--chick); border-radius: 999px; padding: 6px 14px 6px 6px; font-size: 14px; font-weight: 600; }
+  .made-by svg { width: 26px; height: 26px; flex: none; }
+  .made-by:hover { filter: brightness(.97); }
+  .lead { color: var(--ink-2); max-width: 36em; margin: 0; }
+
+  /* ── 두 단 배치 ── */
+  .layout { max-width: 1120px; margin: 0 auto; padding: 20px; display: grid; gap: 24px; }
+  @media (min-width: 920px) {
+    .layout { grid-template-columns: 360px minmax(0, 1fr); align-items: start; }
+    .form { position: sticky; top: 16px; }
+  }
+
+  /* ── 입력 ── */
+  .form { display: grid; gap: 18px; }
+  .card { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; display: grid; gap: 14px; background: #fff; }
+  .card h2 { font-family: var(--round); font-weight: 400; font-size: 21px; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .card h2 .pill { font-family: inherit; font-size: 12px; background: var(--pink-soft); color: var(--seal); border-radius: 999px; padding: 1px 9px; }
+  .q-label { font-weight: 700; font-size: 15px; margin-bottom: 6px; display: block; }
+  .hint { font-size: 13px; color: var(--ink-2); line-height: 1.5; margin: 6px 0 0; }
+  input[type="date"], input[type="text"], select {
+    width: 100%; font: inherit; font-size: 16px; min-height: 48px; padding: 10px 14px;
+    border: 1px solid var(--line); border-radius: var(--r-md); background: var(--field); color: var(--ink);
+  }
+  .money { position: relative; }
+  .money input { padding-right: 56px; text-align: right; font-weight: 700; }
+  .money span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-2); font-size: 15px; pointer-events: none; }
+  /* 휴직 마지막 날 아래 "총 3개월 15일" 한 줄 */
+  .dur { margin: 6px 0 0; font-size: 14px; font-weight: 700; color: var(--seal); }
+  .dur.bad { color: var(--warn); }
+  /* 사람별 통장(달마다 받는 돈)을 접는 칸: 제목 줄에 합계를 크게 */
+  /* summary는 기본 펼침 표시(▶)를 살리려고 flex 대신 합계만 오른쪽으로 띄움 */
+  details.ledger-fold > summary .sum-amt { float: right; font-family: var(--round); font-size: 17px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  /* 사람 카드 안의 작은 스위치 줄 */
+  .row-toggle.sub { padding: 10px 12px; background: var(--field); }
+  .row-toggle.sub b { font-size: 14px; }
+  .row-toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; }
+  .row-toggle b { display: block; font-size: 15px; }
+  .switch { position: relative; width: 52px; height: 30px; flex: none; }
+  .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; border-radius: 999px; background: #d5e2dc; transition: background .2s; }
+  .switch span::before { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(78,58,51,.25); transition: transform .2s; }
+  .switch input:checked + span { background: var(--mint); }
+  .switch input:checked + span::before { transform: translateX(22px); }
+  .switch input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .switch span, .switch span::before { transition: none; } }
+
+  /* ── 통장 ── */
+  .book { background: var(--paper); border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--paper-line); }
+  .book-head { position: relative; background: var(--mint); color: var(--ink); padding: 22px 22px 20px; }
+  .book-head .baby { position: absolute; right: 16px; top: 14px; width: 84px; height: 84px; }
+  .book-head .owner { padding-right: 92px; font-size: 14px; }
+  .balance { font-family: var(--round); font-weight: 400; font-size: clamp(44px, 11vw, 68px); line-height: 1.05; margin: 8px 0 4px; }
+  .balance small { font-size: .4em; margin-left: 4px; }
+  .head-sub { font-size: 15px; }
+  .head-sub b { font-weight: 700; }
+  .book-body { padding: 18px 22px 24px; }
+  .note { font-size: 14px; line-height: 1.55; background: #fff; border-radius: var(--r-md); padding: 12px 14px; margin-top: 12px; }
+  .note.warn { border-left: 3px solid var(--warn); }
+  .note.good { border-left: 3px solid var(--cash); }
+  .error { color: var(--warn); font-weight: 700; padding: 12px 0 0; }
+
+
+  h2.sec { font-family: var(--round); font-weight: 400; font-size: 21px; margin: 28px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .seal { width: 58px; height: 58px; font-size: 13px; margin: -6px 6px -10px 0; border: 3px solid var(--seal); border-radius: 50%;
+    color: var(--seal); display: grid; place-items: center; text-align: center; font-family: var(--round); line-height: 1.15; background: var(--pink-soft);
+    transform: rotate(-12deg); opacity: .85; flex: none; }
+
+  /* 거래 내역 (통장 줄) */
+  .ledger { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+  .ledger col.d { width: 98px; } .ledger col.a { width: 104px; }
+  .ledger th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 0 0 6px; border-bottom: 2px dashed var(--mint); }
+  .ledger th:last-child, .ledger td:last-child { text-align: right; }
+  .ledger td { padding: 9px 0; border-bottom: 1px solid var(--paper-line); vertical-align: top; }
+  .ledger td:first-child { color: var(--ink-2); font-size: 13px; line-height: 1.35; }
+  .ledger td:first-child b { color: var(--ink); font-size: 14px; display: block; }
+  .ledger tr.boost td { background: var(--pink-soft); }
+  .ledger .it { display: block; line-height: 1.4; }
+  .ledger .it small { color: var(--ink-2); display: block; }
+  .ledger .tag { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; background: var(--seal); border-radius: 6px; padding: 0 6px; margin-left: 4px; vertical-align: 1px; }
+  .ledger .later { display: block; font-size: 12px; color: var(--seal); margin-top: 2px; }
+  .ledger .amt { font-weight: 700; display: block; }
+  .ledger .cum { font-size: 12px; color: var(--ink-2); display: block; }
+  /* 4대보험 비교표 */
+  .ins { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
+  .ins th, .ins td { padding: 8px 0; border-bottom: 1px solid var(--paper-line); text-align: right; vertical-align: top; }
+  .ins th:first-child, .ins td:first-child { text-align: left; }
+  .ins th { font-size: 12px; font-weight: 600; color: var(--ink-2); border-bottom: 2px dashed var(--mint); }
+  .ins td small { display: block; font-size: 12px; color: var(--ink-2); }
+  .ins tr.sum td { border-top: 2px solid var(--ink); border-bottom: 0; font-weight: 800; }
+  .tag-wait { font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 6px; margin-left: 4px; background: #f8edd5; color: #b7800f; white-space: nowrap; }
+  .ledger .ytag { display: inline-block; font-size: 11px; color: var(--ink-2); border: 1px solid var(--paper-line); border-radius: 6px; padding: 0 5px; margin-left: 4px; }
+  .ledger .amt { font-size: 16px; }
+  .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .pcard { background: #fff; border-radius: var(--r-md); padding: 12px 14px; }
+  .pcard span { font-size: 13px; color: var(--ink-2); display: block; }
+  .pcard b { font-family: var(--round); font-weight: 400; font-size: 28px; display: block; line-height: 1.2; }
+  .pcard small { font-size: 12px; color: var(--ink-2); }
+  details.fold { background: #fff; border-radius: var(--r-md); padding: 12px 14px; margin-top: 14px; font-size: 14px; }
+  details.fold summary { cursor: pointer; font-weight: 700; }
+  details.fold p { margin: 8px 0 0; } details.fold ul { margin: 8px 0 0; padding-left: 1.1em; }
+  .big-line { font-size: 15px; } .big-line b { font-size: 18px; }
+  .ledger tr.sum td { border-top: 2px solid var(--ink); border-bottom: 0; font-weight: 800; padding-top: 10px; }
+
+  /* 블로그 홍보 카드 */
+  .promo { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 14px; align-items: center;
+    background: #fff; border: 2px solid var(--chick); border-radius: var(--r-lg); padding: 16px 18px; margin-top: 28px; }
+  .promo svg { width: 72px; height: 72px; }
+  .promo b { font-family: var(--round); font-weight: 400; font-size: 19px; display: block; line-height: 1.3; }
+  .promo p { margin: 4px 0 10px; font-size: 14px; color: var(--ink-2); }
+  .btn-blog { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
+    background: #03c75a; color: #fff; font-weight: 700; text-decoration: none; font-size: 15px; }
+  .btn-blog:hover { filter: brightness(.95); }
+
+  /* 함께 보면 좋은 사이트 */
+  .more { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+  .more a { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-md);
+    background: var(--paper); border: 1px solid var(--paper-line); color: var(--ink); text-decoration: none; }
+  .more a:hover { background: var(--pink-soft); }
+  .more svg { width: 40px; height: 40px; flex: none; }
+  .more b { font-family: var(--round); font-weight: 400; font-size: 18px; display: block; line-height: 1.2; }
+  .more small { color: var(--ink-2); font-size: 13px; }
+
+  /* ── 계산 기준·FAQ ── */
+  .about { max-width: 1120px; margin: 0 auto; padding: 8px 20px 56px; }
+  .about-in { max-width: 720px; }
+  .about h2 { font-family: var(--round); font-weight: 400; font-size: 26px; margin: 36px 0 12px; }
+  .about h3 { font-size: 16px; margin: 22px 0 8px; }
+  .about ul { padding-left: 1.2em; margin: 0 0 10px; }
+  .about li { margin-bottom: 6px; }
+  .tbl-scroll { overflow-x: auto; }
+  table.rules { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .rules th, .rules td { text-align: left; padding: 10px 10px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .rules th { font-size: 13px; color: var(--ink-2); font-weight: 600; border-bottom: 2px solid var(--ink); }
+  .tag-ok, .tag-guess { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px; margin-left: 6px; white-space: nowrap; }
+  .tag-ok { background: #e1f0e7; color: var(--cash); }
+  .tag-guess { background: #f8edd5; color: #b7800f; }
+  .faq details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+  .faq summary { cursor: pointer; font-weight: 700; }
+  .faq p { margin: 10px 0 0; }
+  footer { font-size: 13px; color: var(--ink-2); margin-top: 36px; }
+  @media (max-width: 480px) {
+    .promo { grid-template-columns: 48px minmax(0,1fr); padding: 14px; }
+    .promo svg { width: 48px; height: 48px; align-self: start; }
+  }
+  @media (max-width: 420px) {
+    .ledger col.d { width: 82px; } .ledger col.a { width: 92px; }
+    .book-body, .book-head { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+<!-- 그림 모음: <use>로 재사용 (지원금 계산기와 같은 아기·병아리) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="baby" viewBox="0 0 100 100">
+      <circle cx="50" cy="54" r="38" fill="#ffe3d3"/>
+      <path d="M14 50 C14 20 86 20 86 50 C76 36 24 36 14 50Z" fill="#ffe58a"/>
+      <circle cx="50" cy="18" r="7" fill="#ffe58a"/>
+      <circle cx="37" cy="56" r="4.2" fill="#24463c"/><circle cx="63" cy="56" r="4.2" fill="#24463c"/>
+      <circle cx="38.4" cy="54.6" r="1.3" fill="#fff"/><circle cx="64.4" cy="54.6" r="1.3" fill="#fff"/>
+      <ellipse cx="27" cy="67" rx="7" ry="4.5" fill="#ffb3c1" opacity=".8"/><ellipse cx="73" cy="67" rx="7" ry="4.5" fill="#ffb3c1" opacity=".8"/>
+      <path d="M43 68 Q50 75 57 68" stroke="#24463c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="chick" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="60" rx="34" ry="32" fill="#ffd84d"/>
+      <path d="M44 24 Q50 12 56 24" stroke="#f5b700" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="39" cy="54" r="4" fill="#24463c"/><circle cx="61" cy="54" r="4" fill="#24463c"/>
+      <path d="M44 63 L56 63 L50 71Z" fill="#ff9a3c"/>
+      <ellipse cx="30" cy="66" rx="6" ry="4" fill="#ffa8b8" opacity=".85"/><ellipse cx="70" cy="66" rx="6" ry="4" fill="#ffa8b8" opacity=".85"/>
+      <path d="M18 64 Q8 56 14 46" stroke="#f5b700" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+<a class="hero-banner" href="https://blog.naver.com/kenso_mom" target="_blank" rel="noopener" aria-label="kenso_mom의 MY 일상수집 블로그로 가기">
+  <picture>
+    <source srcset="assets/banner.webp" type="image/webp">
+    <img src="assets/banner.jpg" alt="MY 일상수집 KENSO_MOM 블로그 배너: 엄마, 아빠, 아기, 강아지가 함께 웃는 그림" width="961" height="219">
+  </picture>
+</a>
+<header class="top">
+  <a class="made-by" href="https://blog.naver.com/kenso_mom" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#chick"/></svg>MY 일상수집 · kenso_mom이 직접 만든 계산기예요</a>
+  <h1>육아휴직하면<br>한 달에 얼마 받을까요?</h1>
+  <p class="lead">월급과 휴직 날짜만 넣으면 받을 돈을 바로 보여 드려요. 부부 6+6도 자동 계산!</p>
+  <p class="basis">2026·2027년 기준이 휴직 날짜에 맞춰 자동으로 적용돼요 · 2026년 12월 12일 확인</p>
+</header>
+
+<div class="layout">
+  <!-- ══════════════ 입력 ══════════════ -->
+  <section class="form" aria-label="휴직 정보 입력">
+    <p class="note good" id="fromMat" hidden>출산휴가 계산기에서 넣은 월급과 날짜를 이어서 채웠어요. 바꿔도 돼요.</p>
+    <div>
+      <label class="q-label" for="birthDate">아기 생일 (출산 예정일도 괜찮아요)</label>
+      <input type="date" id="birthDate" min="2015-01-01" max="2030-12-31" value="2027-01-10">
+      <p class="hint">부부가 둘 다 쉬면 더 받는 '6+6'은 아기가 18개월 되기 전에 시작해야 해서, 그 확인에만 써요.</p>
+    </div>
+
+    <!-- 첫 번째 사람 -->
+    <div class="card" id="cardA">
+      <h2>나의 육아휴직</h2>
+      <div>
+        <label class="q-label" for="wageA">월급 (세전)</label>
+        <div class="money"><input type="text" inputmode="numeric" id="wageA" value="300" autocomplete="off" aria-describedby="wageHint"><span>만 원</span></div>
+        <p class="hint" id="wageHint">매달 고정으로 받는 돈(기본급+고정 수당). 법에서는 '통상임금'이라고 해요.</p>
+      </div>
+      <div>
+        <label class="q-label" for="startA">휴직 시작일</label>
+        <input type="date" id="startA" value="2027-04-10" min="2015-01-01" max="2032-12-31">
+      </div>
+      <div>
+        <label class="q-label" for="endA">휴직 마지막 날</label>
+        <input type="date" id="endA" value="2028-04-09" min="2015-01-01" max="2035-12-31" aria-describedby="durA">
+        <!-- 시작일~마지막 날로 계산한 기간을 한 줄로 보여 줌 (render에서 채움) -->
+        <p class="dur" id="durA"></p>
+      </div>
+      <!-- 회사별 조건: 휴직 중 회사가 따로 주는 돈 (켜면 금액 칸이 열림) -->
+      <div class="row-toggle sub">
+        <div><b>회사가 휴직 중에 돈을 따로 줘요</b><p class="hint">회사 돈 + 나라 급여가 월급보다 많으면, 넘는 만큼 나라 급여가 줄어요</p></div>
+        <label class="switch"><input type="checkbox" id="compOnA" aria-label="회사가 휴직 중 따로 주는 돈 있음"><span></span></label>
+      </div>
+      <div id="compBoxA" class="hidden">
+        <label class="q-label" for="compA">회사가 한 달에 주는 돈</label>
+        <div class="money"><input type="text" inputmode="numeric" id="compA" value="50" autocomplete="off"><span>만 원</span></div>
+        <!-- 내 경우 숫자 한 줄 (render에서 채움) -->
+        <p class="dur" id="compLineA"></p>
+      </div>
+    </div>
+
+    <div class="row-toggle">
+      <div><b>배우자도 육아휴직을 써요</b><p class="hint">둘 다 쉬면 더 받는 6+6, 1년 6개월 연장까지 계산해요</p></div>
+      <label class="switch"><input type="checkbox" id="spouseOn" checked aria-label="배우자도 육아휴직 사용"><span></span></label>
+    </div>
+
+    <!-- 배우자 -->
+    <div class="card" id="cardB">
+      <h2>배우자의 육아휴직</h2>
+      <div>
+        <label class="q-label" for="wageB">월급 (세전)</label>
+        <div class="money"><input type="text" inputmode="numeric" id="wageB" value="350" autocomplete="off"><span>만 원</span></div>
+      </div>
+      <div>
+        <label class="q-label" for="startB">휴직 시작일</label>
+        <input type="date" id="startB" value="2027-10-10" min="2015-01-01" max="2032-12-31">
+      </div>
+      <div>
+        <label class="q-label" for="endB">휴직 마지막 날</label>
+        <input type="date" id="endB" value="2028-04-09" min="2015-01-01" max="2035-12-31" aria-describedby="durB">
+        <!-- 시작일~마지막 날로 계산한 기간을 한 줄로 보여 줌 (render에서 채움) -->
+        <p class="dur" id="durB"></p>
+      </div>
+      <!-- 회사별 조건: 휴직 중 회사가 따로 주는 돈 (켜면 금액 칸이 열림) -->
+      <div class="row-toggle sub">
+        <div><b>회사가 휴직 중에 돈을 따로 줘요</b><p class="hint">회사 돈 + 나라 급여가 월급보다 많으면, 넘는 만큼 나라 급여가 줄어요</p></div>
+        <label class="switch"><input type="checkbox" id="compOnB" aria-label="회사가 휴직 중 따로 주는 돈 있음"><span></span></label>
+      </div>
+      <div id="compBoxB" class="hidden">
+        <label class="q-label" for="compB">회사가 한 달에 주는 돈</label>
+        <div class="money"><input type="text" inputmode="numeric" id="compB" value="50" autocomplete="off"><span>만 원</span></div>
+        <!-- 내 경우 숫자 한 줄 (render에서 채움) -->
+        <p class="dur" id="compLineB"></p>
+      </div>
+    </div>
+
+    <div class="row-toggle" id="singleRow">
+      <div><b>한부모예요</b><p class="hint">첫 3개월은 한 달 최대 300만 원, 혼자서도 1년 6개월까지</p></div>
+      <label class="switch"><input type="checkbox" id="single" aria-label="한부모"><span></span></label>
+    </div>
+  </section>
+
+  <!-- ══════════════ 결과: 통장 ══════════════ -->
+  <section class="book" aria-live="polite" aria-label="계산 결과">
+    <div id="bookHead" class="book-head"></div>
+    <div class="book-body">
+      <div id="summary"></div>
+      <div id="ledgers"></div>
+      <!-- 꼭 알아둘 점: 회사마다 다르거나, 계산과 실제가 달라질 수 있는 것만 (2026-12-12 확인) -->
+      <details class="fold">
+        <summary>꼭 알아둘 점</summary>
+        <ul>
+          <li><b>월급 칸은 '휴직 시작일 기준 통상임금'</b>이에요. 기본급과 매달 고정으로 나오는 수당이고, 초과근무수당처럼 달마다 바뀌는 돈은 빠져요. 어떤 수당이 들어가는지는 회사 규정마다 달라서, 인사팀에 통상임금을 물어보면 가장 정확해요.</li>
+          <li><b>회사가 휴직 중 돈을 주면 나라 급여가 줄 수 있어요.</b> 그 달 회사 돈 + 나라 급여가 월급(통상임금)을 넘으면 넘는 만큼 나라 급여에서 빠져요(고용보험법 제73조 제3항, 시행령 제98조). 위의 스위치로 계산해 볼 수 있어요.</li>
+          <li><b>신청 기한:</b> 휴직 시작 1개월 뒤부터 고용24에서 한 달씩 신청해요. 휴직이 끝나고 12개월이 지나면 그 돈은 못 받아요. 회사가 육아휴직 확인서를 먼저 내야 해요.</li>
+          <li><b>휴직 중 일하기:</b> 주 15시간 이상 일하거나, 일해서 번 돈이 월 150만 원 이상이면 그 기간은 못 받아요. 번 돈은 신청서에 꼭 적어야 하고, 안 적거나 거짓으로 적으면 그때부터 못 받을 수 있어요.</li>
+          <li><b>중간에 퇴사하면</b> 그만둔 날부터 급여가 끊겨요. <b>일찍 복직하면</b> 실제로 쉰 날까지만 받으니, 마지막 날을 복직 전날로 바꿔서 다시 계산해 보세요.</li>
+          <li><b>나눠 쓰기:</b> 육아휴직은 3번까지 나눠 쓸 수 있고(2025년 2월 23일부터), 나눠 쓴 기간을 합쳐서 세요. 이 계산기는 한 번에 이어서 쓴 걸로 계산해요.</li>
+          <li><b>뒤에 받는 돈은 없어요.</b> 예전엔 급여 일부를 복직 뒤에 줬지만 2025년부터 휴직 중에 전부 받아요. 다만 부부 6+6에서 먼저 쉰 사람의 늘어난 몫은 배우자가 휴직한 뒤에 들어와요.</li>
+          <li>이 계산은 어림값이에요. 정확한 금액은 고용24나 고용노동부 상담센터(1350)에서 확인해 주세요.</li>
+        </ul>
+      </details>
+      <!-- 출산휴가 계산기로 가는 길: GitHub Pages에서 형제 폴더(../maternity/)로 이동 -->
+      <details class="fold">
+        <summary>출산휴가 급여도 궁금하다면?</summary>
+        <p>육아휴직 전에 쓰는 출산휴가(90일) 급여는 따로 계산해요.</p>
+        <p><a class="btn-blog" href="../maternity/">출산휴가 급여도 계산하기</a></p>
+      </details>
+
+      <div class="promo">
+        <svg aria-hidden="true"><use href="#chick"/></svg>
+        <div>
+          <b>이 계산기는 MY 일상수집(kenso_mom)이 만들었어요</b>
+          <p>육아 지원 소식을 쉽게 풀어 드려요. 기준이 바뀌면 바로 고칠게요.</p>
+          <a class="btn-blog" href="https://blog.naver.com/kenso_mom" target="_blank" rel="noopener">MY 일상수집 놀러 가기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════ 계산 기준·FAQ ══════════════ -->
+<section class="about">
+  <div class="about-in">
+    <h2>더 알아보기</h2>
+    <div class="faq">
+      <details>
+        <summary>얼마를 받나요? (계산 기준)</summary>
+        <div class="tbl-scroll"><table class="rules">
+          <tr><th>휴직 몇 달째</th><th>받는 돈</th><th>한 달 최대</th></tr>
+          <tr><td>1~3개월째</td><td>월급의 100%</td><td>250만 원</td></tr>
+          <tr><td>4~6개월째</td><td>월급의 100%</td><td>200만 원</td></tr>
+          <tr><td>7개월째~</td><td>월급의 80%</td><td>160만 원</td></tr>
+        </table></div>
+        <ul>
+          <li>여기서 월급은 매달 고정으로 받는 '통상임금'이에요. 월급이 적어도 한 달 70만 원은 받아요. 세금은 안 떼요.</li>
+          <li><b>부부 6+6</b>: 아기가 18개월 되기 전에 둘 다 쉬기 시작하면, 둘 다 쉰 기간만큼 첫 6개월의 한 달 최대 금액이 250·250·300·350·400·450만 원으로 올라가요.</li>
+          <li><b>1년 6개월</b>: 부모가 각각 3개월 이상 쓰면 각자 18개월까지. 한부모는 혼자서도.</li>
+          <li><b>한부모</b>: 1~3개월째 한 달 최대 300만 원.</li>
+          <li>2026년과 2027년 기준이 같아요(2027년 변경 발표 없음). 2028년 이후 날짜는 기준이 아직 없어 2027년 기준으로 계산하고 <span class="tag-guess">기준 미발표</span>로 표시해요.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>월 중간에 시작하면 급여도 깎이나요?</summary>
+        <p><b>안 깎여요.</b> 급여는 휴직 시작일부터 한 달씩 세요(4/10 시작 → 첫 달은 4/10~5/9). 날짜만큼 나눠서 주는 건 <b>회사 월급</b>(휴직 전·복직 후 일한 날)과, 마지막에 <b>한 달이 안 되게 쉰 기간</b>뿐이에요. 회사 월급은 월급 × 일한 날 ÷ 그 달 날 수로 어림했어요<span class="tag-guess">어림값</span>.</p>
+      </details>
+      <details>
+        <summary>휴직 중 4대보험은요?</summary>
+        <ul>
+          <li><b>국민연금</b> 0원. 회사가 '안 낸다'고 신고해 줘요(납부예외). 그 기간은 연금 가입기간에서 빠지지만, 나중에 그만큼 내서 채울 수 있어요(추후납부).</li>
+          <li><b>건강보험</b> 가장 적은 보험료만 내요. 2026년 본인 월 10,080원(장기요양 별도). 보통 <b>복직 뒤 한꺼번에</b> 내고, 나눠 낼 수도 있어요.</li>
+          <li><b>고용보험</b> 0원(무급이라서). <b>산재보험</b>은 원래 회사만 내요.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>연차·퇴직금이 줄어드나요?</summary>
+        <p><b>안 줄어요.</b> 육아휴직 기간은 연차를 셀 때 출근한 걸로 봐요(근로기준법 제60조). 퇴직금 근속기간에도 들어가고, 퇴직금 평균임금 계산에서는 휴직 기간을 빼요(근로기준법 시행령 제2조).</p>
+      </details>
+      <details>
+        <summary>육아기 근로시간 단축이랑 뭐가 달라요?</summary>
+        <p>휴직 대신 <b>주 15~35시간으로 줄여 일하는</b> 제도예요. 만 12세(초6) 이하 자녀, 기본 1년 + 안 쓴 육아휴직 기간 × 2, 최대 3년. 이 계산기엔 안 넣었어요.</p>
+      </details>
+      <details>
+        <summary>2027년엔 뭐가 달라요?</summary>
+        <p>육아휴직 급여는 그대로예요. 국민연금 본인 부담 4.75% → 5%, 장기요양 건강보험료의 13.14% → 13.90%, 최저임금 시급 10,700원. 건강보험료율은 7.19% 동결이에요. 휴직 중 건강보험료(가장 적은 보험료)는 아직 발표 전이라, 정부 개편안대로 본인 월 16,170원으로 잡았어요<span class="tag-guess">예상치</span>.</p>
+      </details>
+      <details>
+        <summary>그 밖에 (자격·단기 휴직·출산휴가)</summary>
+        <p>고용보험 가입 180일 이상, 30일 이상 휴직해야 받아요. 1~2주 단기 육아휴직(2026년 8월 20일~)과 출산휴가 급여는 이 계산에 없어요. 출산휴가 다음 날을 휴직 시작일로 넣어 보세요. 공무원·사립학교 교원은 제도가 달라요.</p>
+      </details>
+      <details>
+        <summary>참고 자료</summary>
+        <p class="hint" style="margin-top:8px">모두 2026년 12월 12일 확인.<br>
+        <a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/1380/2-1-2-15/parsed/content.view.html" target="_blank" rel="noopener">찾기쉬운생활법령 육아휴직 급여</a> ·
+        <a href="https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20250100172" target="_blank" rel="noopener">고용노동부 2025 육아지원제도</a> ·
+        <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148930202" target="_blank" rel="noopener">정책브리핑 6+6</a> ·
+        <a href="https://v.daum.net/v/20260506075226681" target="_blank" rel="noopener">연합뉴스(2026-05-06)</a> ·
+        <a href="https://www.ibabynews.com/contents/parental-leave-18months-condition" target="_blank" rel="noopener">베이비뉴스 1년 6개월 조건</a> ·
+        <a href="https://www.nhis.or.kr/lm/lmxsrv/law/lawFullContent.do?SEQ=39" target="_blank" rel="noopener">건강보험료 상·하한 고시(2026년 하한 20,160원)</a> ·
+        <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148971715" target="_blank" rel="noopener">2027 건강보험료율 동결</a> ·
+        <a href="https://m.seoul.co.kr/news/newsView.php?id=20261030500322" target="_blank" rel="noopener">2027 장기요양(서울신문 2026-10-30)</a> ·
+        <a href="https://www.news1.kr/amp/economy/trend/5964812" target="_blank" rel="noopener">2026 장기요양(뉴스1)</a> ·
+        <a href="https://segye.com/newsView/20260726501049" target="_blank" rel="noopener">건보료 하한 개편안(세계일보 2026-07-26)</a> ·
+        <a href="https://moel.go.kr/news/enews/report/enewsView.do?news_seq=19659" target="_blank" rel="noopener">2027 최저임금(고용노동부)</a> ·
+        <a href="https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/news/1308402_1114.html" target="_blank" rel="noopener">2026 최저임금(복지로)</a> ·
+        <a href="https://www.npsonair.kr/advantages/3923" target="_blank" rel="noopener">국민연금 요율(연금온에어)</a> ·
+        <a href="https://www.nps.or.kr/pnsinfo/ntpsklg/getOHAF0047M0.do" target="_blank" rel="noopener">국민연금 추후납부</a> ·
+        <a href="https://www.moel.go.kr/faq/faqView.do?seqRepeat=32" target="_blank" rel="noopener">고용노동부 FAQ 근속기간</a> ·
+        <a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/2855/2-1-2-2/parsed/content.view.html" target="_blank" rel="noopener">근로시간 단축</a><br>
+        <a href="https://www.khan.co.kr/article/202502111114001" target="_blank" rel="noopener">육아휴직 3회 분할(경향신문 2025-02-11)</a> ·
+        <a href="https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1307727_1118.html" target="_blank" rel="noopener">사후지급금 폐지(복지로)</a><br>
+        법령: 고용보험법 제70조·제73조, 고용보험법 시행령 제95조·제95조의3·제98조, 근로기준법 제60조, 근로기준법 시행령 제2조, 국민연금법 제91조</p>
+      </details>
+    </div>
+
+    <h2>쉬어 가며 구경해요</h2>
+    <div class="more">
+      <a href="https://dia-universe.github.io/baby_calculation/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="9" width="30" height="22" rx="4" fill="#f6b3b8"/><rect x="5" y="14" width="30" height="4" fill="#4e3a33" opacity=".25"/><circle cx="28" cy="25" r="3" fill="#fff"/></svg>
+        <span><b>2027년생 정부 지원금 계산기</b><small>아이맞이지원금·아동기본수당까지 통장으로</small></span>
+      </a>
+      <a href="https://taro.bom-mate.com/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="4" width="22" height="32" rx="4" fill="#f6b3b8"/><rect x="12" y="7" width="16" height="26" rx="2.5" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M20 13 l2 4.5 4.5 .5 -3.4 3 1 4.6 -4.1-2.4 -4.1 2.4 1-4.6 -3.4-3 4.5-.5z" fill="#fff"/></svg>
+        <span><b>봄 타로</b><small>마음속 질문, 카드에게 살짝 물어봐요</small></span>
+      </a>
+      <a href="https://diapick.bom-mate.com/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 14 h22 l-2.5 20 h-17z" fill="#9fd3bd"/><path d="M15 14 v-3 a5 5 0 0 1 10 0 v3" fill="none" stroke="#4f9a72" stroke-width="2.4" stroke-linecap="round"/><path d="M15 23 l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><b>다이아픽 최저가</b><small>기저귀·분유, 제일 싼 곳 콕 찾아줘요</small></span>
+      </a>
+    </div>
+
+    <footer>
+      <p>참고용 계산이에요. 실제 금액은 회사가 신고한 통상임금과 고용센터 심사로 정해져요. 문의: 고용노동부 1350 · 건강보험공단 1577-1000<br>
+      만든 곳: <a href="https://blog.naver.com/kenso_mom" target="_blank" rel="noopener">MY 일상수집 · kenso_mom</a> · 틀린 곳은 블로그 댓글로 알려 주세요.</p>
+    </footer>
+  </div>
+</section>
+<script>
+// CALC-START
+/* =====================================================================
+ * 계산 엔진 (순수 함수, 화면과 분리)
+ *  - 아래 CALC-START ~ CALC-END 구간만 잘라서 node로 검산할 수 있다.
+ *  - 금액 규칙은 전부 RULES에 모아 두었다. 법령이 바뀌면 여기 숫자만 바꾸면 된다.
+ *  - "휴직 개월(k)": 휴직 시작일부터 센 1개월째, 2개월째 … (달력의 1일 기준이 아님)
+ *  - 모든 금액은 원 단위 정수.
+ * ===================================================================== */
+const RULES = {
+  // 일반 육아휴직 급여 (고용보험법 시행령 제95조, 2025-01-01 시행)
+  // k개월째에 적용: upTo 이하인 첫 구간을 고른다
+  general: [
+    { upTo: 3, rate: 1.0, cap: 2_500_000 },
+    { upTo: 6, rate: 1.0, cap: 2_000_000 },
+    { upTo: Infinity, rate: 0.8, cap: 1_600_000 },
+  ],
+  // 한부모 특례 (시행령 제95조의3 제3항): 첫 3개월 상한만 300만 원
+  single: [
+    { upTo: 3, rate: 1.0, cap: 3_000_000 },
+    { upTo: 6, rate: 1.0, cap: 2_000_000 },
+    { upTo: Infinity, rate: 0.8, cap: 1_600_000 },
+  ],
+  // 6+6 부모육아휴직제 (시행령 제95조의3 제1항): 1~6개월째 통상임금 100%, 월별 상한
+  sixSixCaps: [2_500_000, 2_500_000, 3_000_000, 3_500_000, 4_000_000, 4_500_000],
+  floor: 700_000,          // 월 하한 70만 원 (모든 구간 공통)
+  sixSixWithinMonths: 18,  // 자녀 생후 18개월이 되기 전에 시작해야 6+6
+  baseMaxMonths: 12,       // 기본 휴직 기간 1년
+  extMaxMonths: 18,        // 연장 시 1년 6개월
+  extNeedMonths: 3,        // 연장 조건: 부모 각각 3개월 이상
+};
+
+/* ---------------------------------------------------------------------
+ * 연도별 기준값. 휴직 "날짜"가 속한 해의 값을 자동으로 쓴다(연도 선택 없음).
+ *  - 예: 2026-11-10 ~ 2027-04-09 휴직이면 2026년 날짜는 2026 기준, 2027년 날짜는 2027 기준.
+ *  - 해가 바뀌는 휴직 개월(예: 12/10~1/9)은 날짜 수로 나눠 각 해 기준으로 계산한다.
+ *  - 2028년 이후 날짜는 마지막으로 확인된 해(LAST_KNOWN_YEAR)의 값을 쓰고 "미확정"으로 표시한다.
+ *  - 2026년 이전 날짜는 2026년 값을 쓴다(급여 규칙은 2025-01-01부터 같음).
+ *  - benefit: 그 해 육아휴직 급여 규칙. 2026·2027 모두 RULES 그대로
+ *    (2026-12-12 기준 2027년 변경 발표 없음). 바뀌면 그 해에 새 표를 넣으면 된다.
+ *  - confirmed:false 인 값은 "미확정"으로 화면에 표시한다.
+ *  - 금액은 모두 원 단위. 요율은 근로자 본인 부담분 기준.
+ * --------------------------------------------------------------------- */
+const YEARS = {
+  2026: {
+    benefitNote: '2025년 1월부터 적용 중인 기준 그대로예요.',
+    // 최저임금 시간급 10,320원, 월 환산 209시간 기준 (고용노동부 고시, 2026년 적용)
+    minWageHour: 10_320, minWageMonth: 2_156_880, minWageConfirmed: true,
+    // 국민연금: 2026년 9.5% → 본인 4.75% (2025년 연금개혁, 2026년부터 해마다 0.5%p씩)
+    pensionRate: 0.0475, pensionConfirmed: true,
+    // 국민연금 기준소득월액 하한·상한 (2026년 7월 ~ 2027년 6월 적용분)
+    pensionFloorIncome: 410_000, pensionCapIncome: 6_590_000,
+    // 건강보험료율 7.19% → 본인 3.595%
+    healthRate: 0.03595, healthConfirmed: true,
+    // 장기요양보험료 = 건강보험료 × 13.14% (소득 대비 0.9448%)
+    ltcRatio: 0.1314, ltcConfirmed: true,
+    // 휴직자 건강보험료 = 보수월액보험료 하한 20,160원(보건복지부고시 제2025-222호)의 본인 절반
+    leaveHealth: 10_080, leaveHealthConfirmed: true,
+    employRate: 0.009,   // 고용보험 근로자 부담 0.9% (실업급여분)
+  },
+  2027: {
+    benefitNote: '2026년과 같아요. 2026년 12월 12일까지 2027년에 바뀐다는 발표가 없었어요.',
+    // 최저임금 시간급 10,700원, 월 환산 2,236,300원 (최저임금위원회 의결, 고용노동부 2026-07-14 발표)
+    minWageHour: 10_700, minWageMonth: 2_236_300, minWageConfirmed: true,
+    // 국민연금: 2027년 10% → 본인 5% (연금개혁 일정에 따라 2027년 1월 인상 예정)
+    pensionRate: 0.05, pensionConfirmed: true,
+    pensionFloorIncome: 410_000, pensionCapIncome: 6_590_000, // 2027년 7월에 다시 바뀜(미정)
+    // 건강보험료율 7.19% 동결 (건강보험정책심의위원회, 2026-09-08)
+    healthRate: 0.03595, healthConfirmed: true,
+    // 장기요양보험료 = 건강보험료 × 13.90% (소득 대비 0.9994%, 2026-10-30 발표)
+    ltcRatio: 0.1390, ltcConfirmed: true,
+    // 휴직자 건강보험료(하한) 2027년 값은 아직 고시 전.
+    // 보건복지부 개편안(2026-07): 본인 하한 10,080원 → 최종 22,260원, 2027~2028년엔 인상분의 50%만
+    //   → 10,080 + (22,260 − 10,080) × 0.5 = 16,170원 (우리가 계산한 추정값, 미확정)
+    leaveHealth: 16_170, leaveHealthConfirmed: false, leaveHealthIfNoChange: 10_080,
+    employRate: 0.009,
+  },
+};
+const FIRST_KNOWN_YEAR = 2026, LAST_KNOWN_YEAR = 2027;
+/** 날짜 숫자 → 연도 */
+const yearOf = (t) => new Date(t).getUTCFullYear();
+/** 그 해에 실제로 쓸 기준 연도(범위 밖이면 가장 가까운 확인된 해) */
+const ruleYear = (y) => Math.min(Math.max(y, FIRST_KNOWN_YEAR), LAST_KNOWN_YEAR);
+/** 그 해 육아휴직 급여 규칙: 지금은 모든 해가 같다 */
+const benefitRules = (y) => RULES; // eslint-disable-line no-unused-vars
+
+/** 'YYYY-MM-DD' → 날짜 숫자(UTC 자정 ms). 형식이 틀리거나 없는 날짜면 null */
+function parseDate(s) {
+  const mt = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  if (!mt) return null;
+  const y = +mt[1], m = +mt[2], d = +mt[3];
+  const t = Date.UTC(y, m - 1, d);
+  const dt = new Date(t);
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+  return t;
+}
+const DAY = 86_400_000;
+const pad2 = (n) => String(n).padStart(2, '0');
+/** 날짜 숫자 → 'YYYY-MM-DD' */
+const fmt = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`; };
+
+/**
+ * 날짜 t에서 "k개월이 지난 다음 구간이 시작되는 날".
+ * 민법 제160조처럼 k개월 뒤 같은 날짜의 전날까지를 k개월로 본다.
+ *  - 4월 10일 시작 + 1개월 → 5월 10일 (1개월째는 4/10 ~ 5/9)
+ *  - 그 달에 같은 날이 없으면 그 달 말일까지가 기간이므로 다음 날(다음 달 1일)을 돌려준다
+ *    (1월 31일 시작 + 1개월 → 3월 1일, 1개월째는 1/31 ~ 2/28)
+ */
+function addMonthsDate(t, k) {
+  const d = new Date(t);
+  const y = d.getUTCFullYear(), m = d.getUTCMonth() + k, day = d.getUTCDate();
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); // 목표 달의 말일
+  return day <= last ? Date.UTC(y, m, day) : Date.UTC(y, m + 1, 1);
+}
+
+/**
+ * 휴직 첫날 ~ 마지막 날(둘 다 포함)을 "m개월 d일"로 바꾼다.
+ *  - 사용자는 "휴직 마지막 날" 날짜 하나만 넣고, 개월·일은 여기서 계산한다.
+ *  - 한 달은 addMonthsDate와 같은 규칙(4/10~5/9 = 1개월, 1/31~2/28 = 1개월)으로 센다.
+ *  - m = 마지막 날 다음 날까지 꽉 채운 달 수, d = 그 뒤 남는 날 수
+ *    예) 2027-04-10 ~ 2027-07-24 → 3개월(4/10~7/9) + 15일(7/10~7/24)
+ * @param start 첫날(날짜 숫자), end 마지막 날(날짜 숫자)
+ * @returns { m, d, totalDays }  end가 start보다 앞이면 null
+ */
+function durationBetween(start, end) {
+  if (end < start) return null;
+  const afterEnd = end + DAY;                       // 마지막 날 다음 날 (기간이 끝나는 경계)
+  let m = 0;
+  while (m < 600 && addMonthsDate(start, m + 1) <= afterEnd) m++; // 꽉 찬 달을 하나씩 센다
+  const d = Math.round((afterEnd - addMonthsDate(start, m)) / DAY);
+  return { m, d, totalDays: Math.round((afterEnd - start) / DAY) };
+}
+
+/** 휴직 기간 {m 개월, d 일}의 길이 비교용: 앞이 짧으면 음수 */
+const cmpDur = (a, b) => (a.m - b.m) || (a.d - b.d);
+
+/** k개월째 구간 규칙(지급률·상한) 고르기 */
+const tierOf = (table, k) => table.find((t) => k <= t.upTo);
+
+/** 한 달(전체) 금액 = 통상임금 × 지급률을 상한과 하한 사이로 맞춘 값 */
+function monthlyAmount(wage, rate, cap) {
+  return Math.max(RULES.floor, Math.min(Math.floor(wage * rate), cap));
+}
+
+/**
+ * 한 사람의 휴직을 "휴직 개월" 단위로 쪼갠다.
+ * 1~m개월째는 꽉 찬 달, d일이 남으면 m+1번째 칸이 그 d일짜리 짧은 달.
+ * 각 칸: { k, from, to, own(이 사람이 이 칸에서 휴직한 날 수), D(그 휴직 월의 전체 날 수) }
+ */
+function splitMonths(start, m, d) {
+  const out = [];
+  for (let k = 1; k <= m + (d > 0 ? 1 : 0); k++) {
+    const from = addMonthsDate(start, k - 1);
+    const next = addMonthsDate(start, k);
+    const D = Math.round((next - from) / DAY);
+    const own = k <= m ? D : d;
+    out.push({ k, from, to: from + (own - 1) * DAY, own, D });
+  }
+  return out;
+}
+
+/** 날짜 t가 속한 달의 날 수 (2월이면 28 또는 29) */
+const daysInMonthOf = (t) => { const d = new Date(t); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); };
+
+/**
+ * 월 중간에 휴직을 시작하거나 복직할 때 "회사 월급" 일할 계산.
+ *  - 육아휴직 급여(고용보험)와는 따로, 회사가 일한 날만큼 주는 월급이다.
+ *  - 많이 쓰는 "달력 날짜(역일) 기준": 월급 × 일한 날 ÷ 그 달 날 수. 원 단위 버림.
+ *    회사마다 근무일 기준·30일 기준 등 규정이 달라 화면에는 "추정"으로 표시한다.
+ * @param wage  월 통상임금(원)
+ * @param start 휴직 첫날(날짜 숫자)
+ * @param end   휴직 마지막 날(날짜 숫자)
+ * @returns { before, after }  각각 { days, dim, amount, month } 또는 null(1일 시작·말일 종료면 일할 없음)
+ */
+function salaryProration(wage, start, end) {
+  const s = new Date(start);
+  let before = null, after = null;
+  if (s.getUTCDate() > 1) {                          // 휴직이 그 달 1일이 아니면 앞쪽 날은 출근한 날
+    const dim = daysInMonthOf(start), days = s.getUTCDate() - 1;
+    before = { days, dim, amount: Math.floor((wage * days) / dim), month: s.getUTCMonth() + 1 };
+  }
+  const back = end + DAY;                            // 복직일 = 휴직 마지막 날의 다음 날
+  const b = new Date(back);
+  if (b.getUTCDate() > 1) {                          // 복직일이 1일이 아니면 그 달 나머지 날은 출근
+    const dim = daysInMonthOf(back), days = dim - b.getUTCDate() + 1;
+    after = { days, dim, amount: Math.floor((wage * days) / dim), month: b.getUTCMonth() + 1, backDate: fmt(back) };
+  }
+  return { before, after };
+}
+
+/**
+ * 휴직 중 건강보험료가 "휴직자 보험료(하한)"로 매겨지는 달 수.
+ *  - 건강보험료는 매월 1일의 자격을 기준으로 매긴다는 원칙에 따라
+ *    "그 달 1일에 휴직 중인 달"을 센다. (= 휴직 시작 달의 다음 달부터 복직한 달까지,
+ *    휴직을 1일에 시작했으면 그 달부터) → 화면에는 "추정"으로 표시
+ */
+function leaveHealthMonths(start, end) {
+  return leaveHealthMonthList(start, end).length;
+}
+/** 위와 같은 기준으로 "휴직자 건강보험료가 매겨지는 달의 1일" 날짜 목록 */
+function leaveHealthMonthList(start, end) {
+  const out = [];
+  const s = new Date(start);
+  // 첫 번째 "1일" 찾기: 시작일이 1일이면 그날, 아니면 다음 달 1일
+  let t = s.getUTCDate() === 1 ? start : Date.UTC(s.getUTCFullYear(), s.getUTCMonth() + 1, 1);
+  while (t <= end) {
+    out.push(t);
+    const d = new Date(t);
+    t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+  }
+  return out;
+}
+
+/**
+ * 평소(월급을 받을 때) 매달 떼는 4대보험 본인 부담 vs 휴직 중(무급) 본인 부담.
+ *  - 평소 값은 월 통상임금을 보수월액으로 본 어림값(실제는 성과급 등 포함한 보수 기준이라 다를 수 있음)
+ *  - 10원 미만 버림(보험료 고지 관행)
+ * @param wage 월 통상임금(원), Y = YEARS[연도]
+ */
+function insuranceOf(wage, Y) {
+  // 10원 미만 버림. 0.009 같은 소수 곱셈의 부동소수 오차(26999.999…)를 막으려고 아주 작은 값을 더한다
+  const f10 = (n) => Math.floor((n + 1e-6) / 10) * 10;
+  const pensionBase = Math.min(Math.max(wage, Y.pensionFloorIncome), Y.pensionCapIncome);
+  const usual = {
+    pension: f10(pensionBase * Y.pensionRate),
+    health: f10(wage * Y.healthRate),
+    employ: f10(wage * Y.employRate),
+  };
+  usual.ltc = f10(usual.health * Y.ltcRatio);
+  usual.total = usual.pension + usual.health + usual.ltc + usual.employ;
+  const leave = {
+    pension: 0,                                    // 무급 휴직: 회사가 납부예외 신고 → 안 냄
+    health: Y.leaveHealth,                         // 휴직자: 보수월액보험료 하한(본인 절반)
+    employ: 0,                                     // 고용보험은 받은 보수에 매김 → 무급이면 0
+  };
+  leave.ltc = f10(leave.health * Y.ltcRatio);
+  leave.total = leave.health + leave.ltc;
+  return { usual, leave };
+}
+
+/**
+ * 메인 계산 함수
+ * @param input {
+ *   birthDate: 'YYYY-MM-DD'          아기 생일(예정일)
+ *   single: boolean                   한부모 여부
+ *   a: { wage(원), start, end, company(원/월, 선택) }   나 (end = 휴직 마지막 날 'YYYY-MM-DD',
+ *        company = 회사가 휴직을 이유로 한 달에 따로 주는 돈. 없으면 0)
+ *   b: { wage(원), start, end } | null  배우자(안 쓰면 null)
+ *   ※ end 대신 { months, days }를 줘도 된다(예전 방식, 검산용).
+ * }
+ * @returns { people:[나, 배우자], total, sixSix, extended, maxMonths, ... } 또는 { error }
+ */
+function calculate(input) {
+  // ── 1. 입력 검증 ──
+  const birth = parseDate(input.birthDate);
+  if (birth === null) return { error: '아기 생일(예정일)을 넣어 주세요.' };
+
+  const single = !!input.single;
+  const raw = [input.a, single ? null : input.b].filter(Boolean);
+  const who = ['나', '배우자'];
+  const people = [];
+  for (let i = 0; i < raw.length; i++) {
+    const p = raw[i];
+    const start = parseDate(p.start);
+    if (start === null) return { error: `${who[i]}의 휴직 시작일을 넣어 주세요.` };
+    if (!(p.wage > 0)) return { error: `${who[i]}의 월급을 넣어 주세요.` };
+    let m, d, totalDays;
+    if (p.end !== undefined) {
+      // 화면 방식: 휴직 마지막 날로 개월·일을 계산
+      const end = parseDate(p.end);
+      if (end === null) return { error: `${who[i]}의 휴직 마지막 날을 넣어 주세요.` };
+      const dur = durationBetween(start, end);
+      if (dur === null) return { error: `${who[i]}의 휴직 마지막 날이 시작일보다 빨라요.` };
+      ({ m, d, totalDays } = dur);
+      if (m > 36) return { error: `${who[i]}의 휴직 기간이 너무 길어요. 마지막 날을 확인해 주세요.` };
+    } else {
+      // 검산용: 개월·일을 바로 받는 방식
+      m = Math.max(0, Math.floor(+p.months || 0)); d = Math.max(0, Math.floor(+p.days || 0));
+      totalDays = Math.round((addMonthsDate(start, m) - start) / DAY) + d;
+    }
+    // 30일 이상 휴직해야 급여 대상 (고용보험법 제70조). 2월처럼 짧은 달 1개월(28일)도 30일 미만이면 안 됨
+    if (totalDays < 30) return { error: `${who[i]}의 휴직이 ${totalDays}일이에요. 30일 이상 쉬어야 육아휴직 급여를 받아요.` };
+    // 회사가 휴직을 이유로 따로 주는 돈(원/월). 없거나 이상하면 0
+    const company = Math.max(0, Math.floor(+p.company || 0));
+    people.push({ name: who[i], wage: Math.floor(p.wage), start, m, d, totalDays, company });
+  }
+
+  // ── 2. 1년 6개월 연장 조건 ──
+  // 한부모거나, 부모가 각각 3개월 이상 쓰면 각자 18개월까지. 아니면 12개월까지.
+  const extended = single ||
+    (people.length === 2 && people.every((p) => cmpDur(p, { m: RULES.extNeedMonths, d: 0 }) >= 0));
+  const maxMonths = extended ? RULES.extMaxMonths : RULES.baseMaxMonths;
+
+  // ── 3. 6+6 조건: 부모 모두 쓰고, 둘 다 생후 18개월이 되는 날 전에 시작 ──
+  const limit66 = addMonthsDate(birth, RULES.sixSixWithinMonths); // 이 날 전까지 시작해야 함
+  const startedInTime = people.map((p) => p.start < limit66);
+  const sixSix = people.length === 2 && startedInTime.every(Boolean);
+  // 공통 기간 = 두 사람 중 짧은 기간 (최대 6개월까지만 의미 있음)
+  let common = null;
+  if (sixSix) {
+    common = cmpDur(people[0], people[1]) <= 0 ? { m: people[0].m, d: people[0].d } : { m: people[1].m, d: people[1].d };
+    if (common.m >= 6) common = { m: 6, d: 0 };
+  }
+  // 먼저 시작한 사람(같은 날이면 없음): 6+6 차액을 배우자 휴직 뒤에 받는다
+  const firstIdx = sixSix && people[0].start !== people[1].start ? (people[0].start < people[1].start ? 0 : 1) : -1;
+
+  // ── 4. 사람마다 휴직 개월별 금액 ──
+  // 한부모면 single 표, 아니면 general 표. 해마다 표가 다를 수 있어 benefitRules(연도)로 꺼낸다.
+  const tableOf = (y) => (single ? benefitRules(ruleYear(y)).single : benefitRules(ruleYear(y)).general);
+  for (let i = 0; i < people.length; i++) {
+    const p = people[i];
+    const partnerStart = people.length === 2 ? people[1 - i].start : null;
+    p.rows = [];
+    p.total = 0; p.totalNo66 = 0; p.later = 0; p.overMonths = 0; p.companyCut = 0;
+    for (const seg of splitMonths(p.start, p.m, p.d)) {
+      const { k, own, D } = seg;
+      // 4-1. 이 칸에서 6+6 상한을 받는 날 수 (공통 기간 안의 날만. 칸의 앞쪽 날부터)
+      let days66 = 0;
+      if (sixSix && k <= 6) {
+        if (k <= common.m) days66 = own;                               // 공통 기간 안의 꽉 찬 달
+        else if (k === common.m + 1) days66 = Math.min(common.d, own); // 공통 기간이 며칠 걸친 달
+      }
+      // 4-2. 날짜마다 (그 날짜의 연도, 6+6 여부)로 묶어서 날 수를 센다
+      //      → 해가 바뀌는 칸은 연도별로, 공통 기간이 끝나는 칸은 6+6/일반으로 나뉜다
+      const groups = new Map(); // key "연도|0or1" → 날 수
+      const years = new Set();
+      for (let j = 0; j < own; j++) {
+        const y = yearOf(seg.from + j * DAY);
+        years.add(y);
+        const key = `${y}|${j < days66 ? 1 : 0}`;
+        groups.set(key, (groups.get(key) || 0) + 1);
+      }
+      // 4-3. 금액 = Σ(그 묶음의 한 달 금액 × 날 수) ÷ 그 휴직 월의 날 수 (원 단위 버림)
+      //      gen  = 모든 날을 일반(또는 한부모) 기준으로 계산한 금액 (6+6 차액 계산용)
+      let sum = 0, sumGen = 0;
+      for (const [key, n] of groups) {
+        const [y, is66] = key.split('|').map(Number);
+        const tier = tierOf(tableOf(y), k);
+        const fullGen = monthlyAmount(p.wage, tier.rate, tier.cap);
+        const cap66 = benefitRules(ruleYear(y)).sixSixCaps[k - 1];
+        sumGen += fullGen * n;
+        sum += (is66 ? monthlyAmount(p.wage, 1.0, cap66) : fullGen) * n;
+      }
+      // 화면에 보여줄 지급률·상한: 칸 첫날 해의 기준 (6+6 날이 있으면 6+6 상한)
+      const t0 = tierOf(tableOf(yearOf(seg.from)), k);
+      const cap = days66 > 0 ? benefitRules(ruleYear(yearOf(seg.from))).sixSixCaps[k - 1] : t0.cap;
+      const rate = days66 > 0 ? 1.0 : t0.rate;
+      let gen = Math.floor(sumGen / D);
+      let amt = Math.floor(sum / D);
+
+      // 4-3-1. 회사가 휴직을 이유로 돈을 따로 주면 감액 (고용보험법 제73조③, 시행령 제98조)
+      //  - 달마다 [회사 돈 + 육아휴직 급여]가 휴직 시작일 기준 월 통상임금을 넘으면 넘는 만큼 급여에서 뺀다
+      //  - 1개월이 안 되는 칸은 통상임금을 그 칸의 휴직 날 수에 비례해 계산 (회사 돈도 같은 비율로 어림)
+      //  - 결과: 급여 = min(원래 급여, 통상임금 − 회사 돈), 0원 아래로는 안 내려감. 하한 70만 원도 보장 안 됨
+      let cut = 0;
+      if (p.company > 0) {
+        const limit = Math.floor((p.wage * own) / D), comp = Math.floor((p.company * own) / D);
+        const room = Math.max(0, limit - comp);           // 급여로 받을 수 있는 남은 몫
+        cut = Math.max(0, amt - room);
+        amt -= cut;
+        gen = Math.min(gen, room);                         // 6+6 없을 때 금액도 같은 방식으로 (차액 계산용)
+      }
+      // 이 칸이 쓴 연도 표시: 확인 안 된 해(2028~)가 끼면 unconfirmed
+      const yearList = [...years].sort();
+      const unconfirmed = yearList.some((y) => y > LAST_KNOWN_YEAR);
+
+      // 4-3. 기간 한도(12개월 또는 18개월)를 넘은 칸은 0원
+      const over = k > maxMonths;
+      if (over) { amt = 0; cut = 0; p.overMonths++; }
+      const genPaid = over ? 0 : gen;
+
+      // 4-4. 먼저 휴직한 사람: 배우자 시작 전에 시작한 달의 6+6 차액은 나중에 받음
+      let later = 0;
+      if (i === firstIdx && amt > genPaid && seg.from < partnerStart) later = amt - genPaid;
+
+      p.rows.push({ k, from: fmt(seg.from), to: fmt(seg.to), own, D, partial: own < D,
+        rate, cap, is66: days66 > 0 && !over, amount: amt, base: genPaid, later, over,
+        years: yearList, unconfirmed, cut });
+      p.total += amt; p.totalNo66 += genPaid; p.later += later; p.companyCut += cut;
+    }
+    // 휴직 기간 동안 한 달 평균 (꽉 찬 달 기준 개월 수 + 날짜)
+    const paidMonths = Math.min(p.m + p.d / 30, maxMonths);
+    p.avg = paidMonths > 0 ? Math.floor(p.total / paidMonths) : 0;
+
+    // 4-5. 휴직 첫날·마지막 날 (마지막 칸의 to)
+    const segs = p.rows;
+    p.startStr = segs[0].from; p.endStr = segs[segs.length - 1].to;
+    const endT = parseDate(p.endStr);
+    // 4-6. 월 중간 시작·복직 때 회사 월급 일할 (급여 합계와 별도)
+    p.salary = salaryProration(p.wage, p.start, endT);
+    // 4-7. 4대보험 비교표는 휴직을 시작한 해 기준 (평소 본인 부담 vs 휴직 중)
+    p.insYear = yearOf(p.start);
+    p.ins = insuranceOf(p.wage, YEARS[ruleYear(p.insYear)]);
+    // 복직 뒤 몰아서 낼 건강보험료: 달마다 그 달이 속한 해의 휴직자 보험료를 더한다
+    const hm = leaveHealthMonthList(p.start, endT);
+    p.healthMonths = hm.length;
+    p.healthLater = hm.reduce((sum, t) => sum + insuranceOf(p.wage, YEARS[ruleYear(yearOf(t))]).leave.total, 0);
+    // 확인 안 된 값이 섞였는지 (2027 휴직자 건보료는 아직 고시 전, 2028~는 모두 미확정)
+    p.healthUnconfirmed = hm.some((t) => yearOf(t) > LAST_KNOWN_YEAR || !YEARS[ruleYear(yearOf(t))].leaveHealthConfirmed);
+    // 4-8. 최저임금 확인: 휴직 시작한 해 최저임금 월 환산액보다 적으면 알려 줌
+    p.minWageMonth = YEARS[ruleYear(p.insYear)].minWageMonth;
+    p.belowMinWage = p.wage < p.minWageMonth;
+  }
+
+  const total = people.reduce((s, p) => s + p.total, 0);
+  const totalNo66 = people.reduce((s, p) => s + p.totalNo66, 0);
+  return {
+    people, total, totalNo66, boost66: total - totalNo66,
+    sixSix, common, firstIdx, extended, maxMonths, single,
+    // 받는 칸 중 2028년 이후 날짜가 있으면 미확정 (기간 초과로 0원인 칸은 제외)
+    unconfirmed: people.some((p) => p.rows.some((x) => x.unconfirmed && !x.over)),
+    limit66: fmt(limit66 - DAY), // 6+6이 되려면 이 날까지 시작
+    startedInTime,
+  };
+}
+/**
+ * 출산휴가 계산기에서 넘어온 주소 값 읽기
+ *  - 예: ?wage=300&start=2027-06-15  (wage = 만 원 단위 월급, start = 육아휴직 시작일)
+ *  - 마지막 날은 시작일부터 1년(12개월)으로 기본값을 만든다: 2027-06-15 → 2028-06-14
+ *  - 이상한 값(숫자 아님, 너무 크거나 작음, 없는 날짜, 범위 밖)은 조용히 버리고 null로 둔다
+ *    → 화면은 null이면 원래 기본값을 그대로 쓴다
+ * @param search location.search 문자열 (예: '?wage=300&start=2027-06-15')
+ * @returns { wage: 만 원 숫자|null, start: 'YYYY-MM-DD'|null, end: 'YYYY-MM-DD'|null }
+ */
+function readPrefill(search) {
+  const out = { wage: null, start: null, end: null };
+  let q;
+  try { q = new URLSearchParams(search || ''); } catch (e) { return out; }
+  // 월급: 숫자만, 10만 ~ 9,999만 원 사이일 때만 (원 단위로 잘못 들어온 큰 수는 버림)
+  const w = q.get('wage');
+  if (w !== null && /^\d{2,4}(\.\d+)?$/.test(w.trim())) {
+    const n = parseFloat(w);
+    if (n >= 10 && n < 10000) out.wage = Math.round(n * 10) / 10;
+  }
+  // 시작일: 실제로 있는 날짜이고 입력 칸 범위(2015~2032년) 안일 때만
+  const st = q.get('start');
+  const t = st === null ? null : parseDate(st.trim());
+  if (t !== null) {
+    const y = yearOf(t);
+    if (y >= 2015 && y <= 2032) {
+      out.start = fmt(t);
+      out.end = fmt(addMonthsDate(t, 12) - DAY); // 시작일부터 1년: 12개월 뒤 같은 날의 전날
+    }
+  }
+  return out;
+}
+// CALC-END
+</script>
+<script>
+/* =====================================================================
+ * 화면 처리: 입력 읽기 → calculate() → 통장 모양으로 그리기
+ * ===================================================================== */
+{
+const $ = (id) => document.getElementById(id);
+
+/** 원 단위 그대로: 1,234,560원 */
+const won = (n) => n.toLocaleString('ko-KR') + '원';
+/** 만 원 단위: 250만 원 / 66.7만 원 (소수 첫째 자리까지, 버림이 아니라 반올림 표시) */
+function man(n) {
+  const v = Math.round(n / 1000) / 10;
+  return v.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '만 원';
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** '2027-04-10' → '27.04.10' (통장 날짜 칸이 좁아서 짧게) */
+const shortDate = (s) => s.slice(2).replace(/-/g, '.');
+const koDate = (s) => { const [y, m, d] = s.split('-'); return `${y}년 ${+m}월 ${+d}일`; };
+
+
+/** "300" / "3,000,000" / "300만" 같은 입력을 원 단위 숫자로. 1만 미만 숫자는 만 원 단위로 본다 */
+function readWage(id) {
+  const s = $(id).value.replace(/[^0-9.]/g, '');
+  const n = parseFloat(s);
+  if (!isFinite(n) || n <= 0) return 0;
+  return n < 10_000 ? Math.round(n * 10_000) : Math.round(n); // 300 → 300만 원, 3000000 → 300만 원
+}
+
+function readInput() {
+  return {
+    birthDate: $('birthDate').value,
+    single: $('single').checked,
+    a: { wage: readWage('wageA'), start: $('startA').value, end: $('endA').value, company: $('compOnA').checked ? readWage('compA') : 0 },
+    b: $('spouseOn').checked && !$('single').checked
+      ? { wage: readWage('wageB'), start: $('startB').value, end: $('endB').value, company: $('compOnB').checked ? readWage('compB') : 0 }
+      : null,
+  };
+}
+
+/** 칸 옆 작은 표시: 기준 연도(26·27년), 미확정 */
+const yearTag = (x) => {
+  const ys = x.years.map((y) => String(y).slice(2)).join('·');
+  return x.unconfirmed ? `<span class="tag-wait">${ys}년 기준 미발표</span>` : `<span class="ytag">${ys}년 기준</span>`;
+};
+
+/** 사람 한 명의 통장 내역: 휴직 개월 · 기준 · 받는 돈 (짧게) */
+function ledgerHtml(p) {
+  let rows = '<colgroup><col class="d"><col><col class="a"></colgroup><tr><th>휴직 몇 달째</th><th>계산</th><th>받는 돈</th></tr>';
+  for (const x of p.rows) {
+    const what = x.over
+      ? `<span class="it">못 받는 달<small>배우자도 3개월 이상 써야 1년 6개월까지 받아요</small></span>`
+      : `<span class="it">월급의 ${Math.round(x.rate * 100)}% · 최대 ${man(x.cap)}${x.is66 ? '<span class="tag">6+6</span>' : ''}${yearTag(x)}${x.partial ? `<small>${x.own}일만 쉰 달(한 달 ${x.D}일 중)</small>` : ''}${x.later ? `<span class="later">이 중 ${man(x.later)}은 배우자가 휴직한 뒤 들어와요</span>` : ''}${x.cut ? `<span class="later">회사 돈 때문에 ${man(x.cut)} 깎임</span>` : ''}</span>`;
+    rows += `<tr class="${x.is66 ? 'boost' : ''}"><td class="num"><b>${x.k}개월째</b>${shortDate(x.from)}~</td><td>${what}</td><td><span class="amt num">${man(x.amount)}</span></td></tr>`;
+  }
+  rows += `<tr class="sum"><td>합계</td><td>${p.m}개월${p.d ? ` ${p.d}일` : ''}</td><td class="num">${man(p.total)}</td></tr>`;
+  return rows;
+}
+
+/** 접는 칸: 월 중간 시작·복직 때 회사 월급 일할 */
+function salaryFold(r) {
+  const lines = [];
+  for (const p of r.people) {
+    const who = r.people.length > 1 ? `${p.name} ` : '';
+    if (p.salary.before) lines.push(`<li>${who}휴직 전 ${p.salary.before.month}월 월급: ${p.salary.before.days}일치 <b class="num">약 ${man(p.salary.before.amount)}</b></li>`);
+    if (p.salary.after) lines.push(`<li>${who}복직 후 ${p.salary.after.month}월 월급: ${p.salary.after.days}일치 <b class="num">약 ${man(p.salary.after.amount)}</b></li>`);
+  }
+  if (!lines.length) return '';
+  return `<details class="fold"><summary>달 중간에 쉬거나 복직하면 그 달 월급은?</summary>
+    <p>육아휴직 급여는 시작일부터 한 달씩 세서 <b>안 깎여요.</b> 회사 월급만 일한 날만큼 나와요.</p>
+    <ul>${lines.join('')}</ul>
+    <p class="hint">월급 × 일한 날 ÷ 그 달 날 수로 어림했어요. 회사 규정마다 달라요.</p></details>`;
+}
+
+/** 접는 칸: 휴직 중 4대보험 + 복직 후 낼 건강보험료 */
+function insFold(r) {
+  const body = r.people.map((p) => {
+    const u = p.ins.usual, l = p.ins.leave;
+    const row = (name, a, b) => `<tr><td>${name}</td><td class="num">${won(a)}</td><td class="num">${b}</td></tr>`;
+    return `${r.people.length > 1 ? `<p style="margin:12px 0 0;font-weight:700">${p.name}</p>` : ''}
+      <table class="ins">
+        <tr><th>월급에서 빠지는 돈 (${String(p.insYear).slice(2)}년 기준)</th><th>평소</th><th>휴직 중</th></tr>
+        ${row('국민연금', u.pension, '0원')}
+        ${row('건강보험+장기요양', u.health + u.ltc, won(l.total))}
+        ${row('고용보험', u.employ, '0원')}
+      </table>
+      <p class="big-line">복직 뒤 낼 건강보험료 <b class="num">약 ${man(p.healthLater)}</b> <small>(${p.healthMonths}개월분)</small>${p.healthUnconfirmed ? '<span class="tag-wait">예상치 포함</span>' : ''}</p>`;
+  }).join('');
+  return `<details class="fold"><summary>쉬는 동안 4대보험은? (복직 뒤 낼 건강보험료)</summary>
+    ${body}
+    <p class="hint">회사에서 월급이 안 나오니 국민연금·고용보험은 0원. 건강보험은 가장 적은 보험료만 매기고, 보통 복직 뒤 한꺼번에 내요(나눠 내기 가능). 달마다 그 해 기준으로 더했고, 2027년 휴직 중 건강보험료는 아직 발표 전이라 정부 개편안대로 잡았어요.</p></details>`;
+}
+
+function render() {
+  // 입력에 따라 칸 보이기·숨기기
+  const single = $('single').checked;
+  if (single && $('spouseOn').checked) $('spouseOn').checked = false; // 한부모면 배우자 칸 끔
+  $('cardB').classList.toggle('hidden', !$('spouseOn').checked);
+  $('singleRow').classList.toggle('hidden', $('spouseOn').checked);
+  // 회사 돈 스위치를 켠 사람만 금액 칸 보이기
+  $('compBoxA').classList.toggle('hidden', !$('compOnA').checked);
+  $('compBoxB').classList.toggle('hidden', !$('compOnB').checked);
+
+  // 휴직 마지막 날 아래에 "총 3개월 15일" 표시 (계산 오류가 있어도 기간은 보여 줌)
+  for (const X of ['A', 'B']) {
+    const st = parseDate($('start' + X).value), en = parseDate($('end' + X).value);
+    const box = $('dur' + X);
+    const dur = st !== null && en !== null ? durationBetween(st, en) : null;
+    box.classList.toggle('bad', !dur || dur.totalDays < 30);
+    box.textContent = !dur ? (st !== null && en !== null ? '마지막 날이 시작일보다 빨라요' : '')
+      : `총 ${dur.m ? `${dur.m}개월` : ''}${dur.m && dur.d ? ' ' : ''}${dur.d ? `${dur.d}일` : ''}${dur.totalDays < 30 ? ' · 30일 이상 쉬어야 받아요' : ''}`;
+  }
+
+  const r = calculate(readInput());
+  if (r.error) {
+    $('compLineA').textContent = ''; $('compLineB').textContent = '';
+    $('bookHead').innerHTML = `<div class="owner">우리 집 육아휴직 통장</div><div class="error">${esc(r.error)}</div>`;
+    $('summary').innerHTML = ''; $('ledgers').innerHTML = '';
+    return;
+  }
+  const B = r.people[1];
+
+  // 회사 돈 스위치 아래 "내 경우" 한 줄: 처음 깎이는 달의 전후 금액과 전체 줄어든 돈
+  r.people.forEach((p, i) => {
+    const line = $(i === 0 ? 'compLineA' : 'compLineB');
+    const first = p.rows.find((x) => x.cut > 0);
+    line.textContent = !p.company ? ''
+      : first ? `내 경우: ${first.k}개월째 ${man(first.amount + first.cut)} → ${man(first.amount)}, 다 합쳐 ${man(p.companyCut)} 줄어요`
+      : '내 경우: 합쳐도 월급보다 적어서 안 줄어요';
+  });
+
+  // ── 통장 머리: 총액 크게 ──
+  $('bookHead').innerHTML = `
+    <svg class="baby" aria-hidden="true"><use href="#baby"/></svg>
+    <div class="owner">${B ? '우리 부부' : '나'}의 육아휴직 급여 총액</div>
+    <div class="balance num">${(Math.round(r.total / 1000) / 10).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}<small>만 원</small></div>
+    <div class="head-sub">${r.boost66 > 0 ? `6+6 덕분에 <b class="num">+${man(r.boost66)}</b> · ` : ''}세금 안 떼요</div>`;
+
+  // ── 사람별 카드: 합계 · 한 달 평균 · 월급의 몇 % ──
+  let html = `<div class="people">${r.people.map((p) => `<div class="pcard"><span>${p.name}</span><b class="num">${man(p.total)}</b><small>한 달 평균 ${man(p.avg)} · 월급의 ${Math.round((p.avg / p.wage) * 100)}%</small></div>`).join('')}</div>`;
+
+  // ── 꼭 알아야 할 것만 한 줄씩 ──
+  const notes = [];
+  if (B && r.sixSix) {
+    const f = r.firstIdx >= 0 ? r.people[r.firstIdx] : null;
+    notes.push(`<div class="note good"><b>부부 6+6 적용</b> · 둘 다 쉰 첫 ${r.common.m}개월${r.common.d ? ` ${r.common.d}일` : ''}은 한 달 최대 금액이 올라가요${f && f.later > 0 ? `<br>먼저 쉰 ${f.name === '나' ? '나' : '배우자'}는 늘어난 몫 ${man(f.later)}을 ${f.name === '나' ? '배우자' : '내'}가 휴직한 뒤에 받아요` : ''}</div>`);
+  } else if (B) {
+    notes.push(`<div class="note warn"><b>6+6은 안 돼요</b> · 아기가 18개월 되기 전, 둘 다 ${koDate(r.limit66)} 전에 시작해야 해요</div>`);
+  }
+  if (r.extended) notes.push(`<div class="note good"><b>1년 6개월까지 받아요</b> · ${r.single ? '한부모라서' : '부부가 각각 3개월 이상 써서'}</div>`);
+  else if (r.people.some((p) => p.overMonths > 0)) notes.push(`<div class="note warn"><b>12개월까지만 받아요</b> · ${B ? '둘 다' : '배우자도'} 3개월 이상 쓰면 1년 6개월까지 받아요</div>`);
+  const low = r.people.filter((p) => p.belowMinWage);
+  if (low.length) notes.push(`<div class="note warn"><b>월급이 최저임금(월 ${man(low[0].minWageMonth)})보다 적어요</b> · 금액을 확인해 주세요</div>`);
+  for (const p of r.people) {
+    if (p.companyCut > 0) notes.push(`<div class="note warn"><b>${p.name === '나' ? '나는' : '배우자는'} 회사 돈 때문에 나라 급여가 ${man(p.companyCut)} 줄어요</b></div>`);
+  }
+  if (r.unconfirmed) notes.push(`<div class="note warn"><b>2028년 기준은 아직 안 나왔어요</b> · 그 기간은 2027년 기준으로 계산했어요</div>`);
+  html += notes.join('');
+  $('summary').innerHTML = html;
+
+  // ── 사람별 통장 내역 + 접는 세부 ──
+  // 달마다 받는 돈은 사람마다 접는 칸에 (제목 줄에 기간과 합계만)
+  $('ledgers').innerHTML = r.people.map((p) => `
+    <details class="fold ledger-fold"><summary><span>${p.name === '나' ? '나' : '배우자'} · 달마다 받는 돈 <small>(${p.m ? `${p.m}개월` : ''}${p.m && p.d ? ' ' : ''}${p.d ? `${p.d}일` : ''})</small></span><b class="sum-amt num">${man(p.total)}</b></summary>
+    <table class="ledger">${ledgerHtml(p)}</table></details>`).join('') +
+    salaryFold(r) + insFold(r);
+}
+
+// 입력이 바뀔 때마다 다시 계산
+['birthDate', 'wageA', 'startA', 'endA', 'compOnA', 'compA', 'spouseOn', 'wageB', 'startB', 'endB', 'compOnB', 'compB', 'single'].forEach((id) => {
+  $(id).addEventListener('input', render);
+  $(id).addEventListener('change', render);
+});
+// 출산휴가 계산기 "이어서 육아휴직 계산하기" 버튼으로 왔으면, 넘어온 월급·시작일·1년 뒤 마지막 날을 채운다
+{
+  const pre = readPrefill(location.search);
+  if (pre.wage !== null) $('wageA').value = String(pre.wage);
+  if (pre.start !== null) { $('startA').value = pre.start; $('endA').value = pre.end; }
+  if (pre.wage !== null || pre.start !== null) $('fromMat').hidden = false;
+}
+render();
+}
+</script>
+</body>
+</html>
